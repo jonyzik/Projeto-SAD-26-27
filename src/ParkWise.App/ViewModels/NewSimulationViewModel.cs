@@ -4,6 +4,22 @@ using ParkWise.App.Navigation;
 using ParkWise.Application.Simulations;
 using ParkWise.Core;
 using ParkWise.Core.Enums;
+using System.IO;
+using System.Text;
+using Microsoft.Win32;
+using ParkWise.Application.SimulationResults;
+using LiveChartsCore;
+using LiveChartsCore.SkiaSharpView;
+using LiveChartsCore.SkiaSharpView.Painting;
+using SkiaSharp;
+using System.Diagnostics;
+using LiveChartsCore.Defaults;
+using System.Globalization;
+using System.Windows.Documents;
+using System.Windows.Media;
+using System.Text.RegularExpressions;
+using System.Windows;
+
 
 namespace ParkWise.App.ViewModels;
 
@@ -22,7 +38,7 @@ public sealed class NewSimulationViewModel : ViewModelBase
     private string? _description;
     private string _areaText = string.Empty;
     private string _monthsText = string.Empty;
-
+    private ISeries[] _costScoreSeries = [];
     private string _statusMessage = "A carregar parques...";
     private string _weightsSummary = string.Empty;
     private string _selectionSummary = string.Empty;
@@ -44,6 +60,8 @@ public sealed class NewSimulationViewModel : ViewModelBase
         InitializeCommand = new AsyncRelayCommand(InitializeAsync);
         RunCommand = new AsyncParameterCommand(_ => RunAsync(), _ => _isLoaded);
         SaveCommand = new AsyncParameterCommand(_ => SaveAsync(), _ => CanSave);
+        ExportCsvCommand = new RelayCommand(_ => ExportCsv());
+        ExportPdfCommand = new RelayCommand(_ => ExportPdf());
         SelectAllParksCommand = new RelayCommand(_ => SetAllParks(true));
         ClearParksCommand = new RelayCommand(_ => SetAllParks(false));
         ResetImportanceCommand = new RelayCommand(_ => ResetImportance());
@@ -60,6 +78,8 @@ public sealed class NewSimulationViewModel : ViewModelBase
     public ICommand InitializeCommand { get; }
     public AsyncParameterCommand RunCommand { get; }
     public AsyncParameterCommand SaveCommand { get; }
+    public ICommand ExportCsvCommand { get; }
+    public ICommand ExportPdfCommand { get; }
     public ICommand SelectAllParksCommand { get; }
     public ICommand ClearParksCommand { get; }
     public ICommand ResetImportanceCommand { get; }
@@ -67,18 +87,62 @@ public sealed class NewSimulationViewModel : ViewModelBase
 
     #region Identificação, necessidades e parâmetros
 
-    public string Name { get => _name; set => SetProperty(ref _name, value); }
-    public string? Description { get => _description; set => SetProperty(ref _description, value); }
-    public string AreaText { get => _areaText; set => SetInput(ref _areaText, value); }
-    public string MonthsText { get => _monthsText; set => SetInput(ref _monthsText, value); }
+    public string Name
+    {
+        get => _name;
+        set => SetProperty(ref _name, value);
+    }
+
+    public string? Description
+    {
+        get => _description;
+        set => SetProperty(ref _description, value);
+    }
+
+    public string AreaText
+    {
+        get => _areaText;
+        set => SetInput(ref _areaText, value);
+    }
+
+    public string MonthsText
+    {
+        get => _monthsText;
+        set => SetInput(ref _monthsText, value);
+    }
 
     #endregion
 
-    public string StatusMessage { get => _statusMessage; private set => SetProperty(ref _statusMessage, value); }
-    public bool IsDemonstration { get => _isDemonstration; private set => SetProperty(ref _isDemonstration, value); }
-    public string WeightsSummary { get => _weightsSummary; private set => SetProperty(ref _weightsSummary, value); }
-    public string SelectionSummary { get => _selectionSummary; private set => SetProperty(ref _selectionSummary, value); }
-    public string ResultsNotice { get => _resultsNotice; private set => SetProperty(ref _resultsNotice, value); }
+    public string StatusMessage
+    {
+        get => _statusMessage;
+        private set => SetProperty(ref _statusMessage, value);
+    }
+
+    public bool IsDemonstration
+    {
+        get => _isDemonstration;
+        private set => SetProperty(ref _isDemonstration, value);
+    }
+
+    public string WeightsSummary
+    {
+        get => _weightsSummary;
+        private set => SetProperty(ref _weightsSummary, value);
+    }
+
+    public string SelectionSummary
+    {
+        get => _selectionSummary;
+        private set => SetProperty(ref _selectionSummary, value);
+    }
+
+    public string ResultsNotice
+    {
+        get => _resultsNotice;
+        private set => SetProperty(ref _resultsNotice, value);
+    }
+
     public bool HasErrors => Errors.Count > 0;
     public bool HasResults => Results.Count > 0;
     public bool CanSave => _outcome is { Id: null } && Results.Count > 0;
@@ -86,6 +150,386 @@ public sealed class NewSimulationViewModel : ViewModelBase
     public string BestParkText => _outcome?.BestResult is { } best
         ? $"{best.ParkName} — {NumberInput.Percent(best.Score)} da prioridade global, {NumberInput.Money(best.Costs?.Monthly)} / mês"
         : "Nenhum parque cumpre as necessidades indicadas.";
+
+
+    public string ResultsAnalysisText
+    {
+        get
+        {
+            if (_outcome is null)
+                return string.Empty;
+
+            var ranked = _outcome.RankedResults;
+            var eligibleCount = ranked.Count;
+            var excludedCount = _outcome.Results.Count - eligibleCount;
+            var analysis = new StringBuilder();
+
+            // 1. Panorama geral
+            analysis.Append(
+                $"Foram analisados {_outcome.Results.Count} parques, " +
+                $"dos quais {eligibleCount} são elegíveis e {excludedCount} " +
+                $"{(excludedCount == 1 ? "foi excluído" : "foram excluídos")} " +
+                "por não cumprirem os requisitos definidos.");
+
+            if (eligibleCount == 0)
+            {
+                analysis.AppendLine();
+                analysis.Append(
+                    "Não foi identificada nenhuma alternativa elegível. " +
+                    "Recomenda-se rever os requisitos da empresa, os critérios " +
+                    "obrigatórios e o conjunto de parques selecionados.");
+
+                analysis.AppendLine();
+                analysis.Append(
+                    $"O rácio de consistência (CR) das comparações AHP é " +
+                    $"{NumberInput.Percent(_outcome.Consistency.ConsistencyRatio)}. ");
+
+                analysis.Append(
+                    _outcome.Consistency.IsAcceptable
+                        ? "O valor encontra-se dentro do limite aceitável de 10%."
+                        : "O valor ultrapassa o limite recomendado de 10%, " +
+                          "sendo aconselhável rever as comparações.");
+
+                return analysis.ToString();
+            }
+
+            var best = ranked[0];
+
+            // 2. Resultado global
+            analysis.AppendLine();
+            analysis.Append(
+                $"A alternativa com melhor classificação é «{best.ParkName}», " +
+                $"com uma prioridade global de {NumberInput.Percent(best.Score)}. " +
+                "Esta é a alternativa que apresenta o melhor resultado " +
+                "considerando o conjunto de critérios e as ponderações definidas.");
+
+            // 3. Competitividade do ranking
+            if (ranked.Count > 1)
+            {
+                var second = ranked[1];
+                var difference = best.Score - second.Score;
+
+                analysis.AppendLine();
+                analysis.Append(
+                    $"A diferença para o segundo classificado, «{second.ParkName}», " +
+                    $"é de {NumberInput.Percent(difference)}.");
+
+                if (difference <= 0.03m)
+                {
+                    analysis.Append(
+                        " As duas alternativas apresentam pontuações muito próximas, " +
+                        "pelo que a decisão é competitivamente equilibrada.");
+                }
+                else if (difference <= 0.07m)
+                {
+                    analysis.Append(
+                        " Existe alguma diferenciação entre as duas alternativas, " +
+                        "embora a segunda mantenha uma classificação competitiva.");
+                }
+                else
+                {
+                    analysis.Append(
+                        " Verifica-se uma diferença considerável entre as duas " +
+                        "alternativas mais bem classificadas.");
+                }
+            }
+            else
+            {
+                analysis.AppendLine();
+                analysis.Append(
+                    "Existe apenas uma alternativa elegível, pelo que não é " +
+                    "possível estabelecer uma comparação de ranking com " +
+                    "outra alternativa que cumpra os requisitos.");
+            }
+
+            // 4. Perspetiva económica
+            var parksWithCosts = ranked
+                .Where(r => r.Costs?.Monthly is not null)
+                .ToList();
+
+            if (parksWithCosts.Count > 0 && best.Costs?.Monthly is not null)
+            {
+                var cheapest = parksWithCosts
+                    .OrderBy(r => r.Costs!.Monthly)
+                    .First();
+
+                analysis.AppendLine();
+                analysis.Append(
+                    $"O custo mensal da alternativa recomendada é " +
+                    $"{NumberInput.Money(best.Costs.Monthly)}.");
+
+                if (cheapest.ParkId == best.ParkId)
+                {
+                    analysis.Append(
+                        " Esta alternativa é também a que apresenta o menor " +
+                        "custo mensal entre os parques elegíveis com custos conhecidos, " +
+                        "reunindo a melhor classificação global e o menor custo.");
+                }
+                else
+                {
+                    var cheapestCost = cheapest.Costs!.Monthly;
+                    var bestCost = best.Costs.Monthly;
+                    var difference = bestCost - cheapestCost;
+
+                    analysis.Append(
+                        $" A alternativa mais económica é «{cheapest.ParkName}»" +
+                        (cheapest.ParkId == best.ParkId
+                            ? "."
+                            : $" com um custo mensal de {NumberInput.Money(cheapestCost)}."));
+
+                    if (difference > 0)
+                    {
+                        analysis.Append(
+                            $" A alternativa recomendada representa um acréscimo " +
+                            $"de {NumberInput.Money(difference)} por mês face " +
+                            "à alternativa mais económica, sendo a recomendação " +
+                            "determinada pela avaliação multicritério e não " +
+                            "exclusivamente pelo custo.");
+                    }
+                }
+            }
+            else
+            {
+                analysis.AppendLine();
+                analysis.Append(
+                    "Não existem dados de custos suficientes para estabelecer " +
+                    "uma comparação económica entre as alternativas elegíveis.");
+            }
+
+            // 5. Critérios com maior contribuição
+            if (best.Contributions.Count > 0)
+            {
+                var topContributions = best.Contributions
+                    .OrderByDescending(c => c.WeightedContribution)
+                    .Take(3)
+                    .ToList();
+
+                analysis.AppendLine();
+                analysis.Append(
+                    "Na alternativa recomendada, os critérios com maior " +
+                    "contribuição para a pontuação global são: ");
+
+                analysis.Append(
+                    string.Join(
+                        ", ",
+                        topContributions.Select(c =>
+                            $"{c.Name} ({NumberInput.Percent(c.WeightedContribution)})")));
+
+                analysis.Append(
+                    ". Estes valores representam as contribuições ponderadas " +
+                    "dos critérios para o resultado final.");
+            }
+
+            // 6. Consistência AHP
+            analysis.AppendLine();
+            analysis.Append(
+                $"O rácio de consistência (CR) das comparações AHP é " +
+                $"{NumberInput.Percent(_outcome.Consistency.ConsistencyRatio)}.");
+
+            analysis.Append(
+                _outcome.Consistency.IsAcceptable
+                    ? " Este valor encontra-se dentro do limite aceitável de 10%, " +
+                      "indicando consistência adequada nas comparações realizadas."
+                    : " Este valor ultrapassa o limite recomendado de 10%, " +
+                      "pelo que se aconselha a revisão das comparações " +
+                      "par a par efetuadas.");
+
+            // 7. Conclusão
+            analysis.AppendLine();
+            analysis.Append("Em síntese, ");
+
+            if (ranked.Count > 1 && best.Score - ranked[1].Score <= 0.03m)
+            {
+                analysis.Append(
+                    $"«{best.ParkName}» é a alternativa melhor classificada, " +
+                    "mas a proximidade das pontuações recomenda que seja " +
+                    "analisada também a segunda alternativa.");
+            }
+            else
+            {
+                analysis.Append(
+                    $"«{best.ParkName}» constitui a alternativa melhor classificada " +
+                    "segundo as necessidades, critérios e ponderações definidos. " +
+                    "A decisão final deverá considerar também o contexto " +
+                    "operacional da empresa.");
+            }
+
+            return analysis.ToString();
+        }
+    }
+    
+    public FlowDocument ResultsAnalysisDocument
+{
+    get
+    {
+        var document = new FlowDocument
+        {
+            PagePadding = new Thickness(0),
+            LineHeight = 23,
+            FontSize = 14,
+            Foreground = new SolidColorBrush(Color.FromRgb(224, 232, 238))
+        };
+
+        var text = ResultsAnalysisText;
+
+        if (string.IsNullOrWhiteSpace(text))
+            return document;
+
+        // Identifica nomes entre aspas angulares,
+        // percentagens e valores monetários.
+        var pattern = @"«[^»]+»|\d+(?:[.,]\d+)?%|\d[\d\s.,]*\s?€";
+
+        var paragraphs = text.Split(
+            new[] { Environment.NewLine },
+            StringSplitOptions.RemoveEmptyEntries);
+
+        foreach (var paragraphText in paragraphs)
+        {
+            var paragraph = new Paragraph
+            {
+                Margin = new Thickness(0, 0, 0, 6)
+            };
+
+            var matches = Regex.Matches(paragraphText, pattern);
+            var currentIndex = 0;
+
+            foreach (Match match in matches)
+            {
+                // Texto normal antes do destaque
+                if (match.Index > currentIndex)
+                {
+                    paragraph.Inlines.Add(new Run(
+                        paragraphText.Substring(
+                            currentIndex,
+                            match.Index - currentIndex)));
+                }
+
+                // Texto destacado
+                paragraph.Inlines.Add(new Run(match.Value)
+                {
+                    FontWeight = FontWeights.SemiBold,
+                    Foreground = new SolidColorBrush(
+                        Color.FromRgb(114, 196, 154))
+                });
+
+                currentIndex = match.Index + match.Length;
+            }
+
+            // Texto restante
+            if (currentIndex < paragraphText.Length)
+            {
+                paragraph.Inlines.Add(new Run(
+                    paragraphText.Substring(currentIndex)));
+            }
+
+            document.Blocks.Add(paragraph);
+        }
+
+        return document;
+    }
+}
+
+    public ISeries[] CostScoreSeries
+    {
+        get => _costScoreSeries;
+        private set
+        {
+            _costScoreSeries = value;
+            OnPropertyChanged(nameof(CostScoreSeries));
+        }
+    }
+
+    public Axis[] CostScoreXAxes { get; private set; } =
+    [
+        new Axis
+        {
+            Name = "Pontuação AHP",
+            MinLimit = 0,
+            MaxLimit = 1
+        }
+    ];
+
+    public Axis[] CostScoreYAxes { get; private set; } =
+    [
+        new Axis
+        {
+            Name = "Custo mensal (€)",
+            MinLimit = 0,
+            MaxLimit = 1
+        }
+    ];
+
+
+    private void UpdateCostScoreChart()
+    {
+        var chartResults = Results
+            .Where(r => r.IsEligible && r.Result.Costs is not null)
+            .ToList();
+
+        var points = chartResults
+            .Select(r => new ObservablePoint(
+                (double)r.Result.Score,
+                (double)r.Result.Costs!.Monthly))
+            .ToArray();
+
+        if (points.Length > 0)
+        {
+            var minX = points.Min(p => p.X!.Value);
+            var maxX = points.Max(p => p.X!.Value);
+
+            var minY = points.Min(p => p.Y!.Value);
+            var maxY = points.Max(p => p.Y!.Value);
+
+            var xMargin = (maxX - minX) * 0.1;
+            var yMargin = (maxY - minY) * 0.25;
+
+            if (xMargin == 0) xMargin = 0.01;
+            if (yMargin == 0) yMargin = 1;
+
+            CostScoreXAxes =
+            [
+                new Axis
+                {
+                    Name = "Pontuação AHP",
+                    MinLimit = Math.Max(0, minX - xMargin),
+                    MaxLimit = maxX + xMargin
+                }
+            ];
+
+            CostScoreYAxes =
+            [
+                new Axis
+                {
+                    Name = "Custo mensal (€)",
+                    MinLimit = Math.Max(0, minY - yMargin),
+                    MaxLimit = maxY + yMargin
+                }
+            ];
+
+            OnPropertyChanged(nameof(CostScoreXAxes));
+            OnPropertyChanged(nameof(CostScoreYAxes));
+        }
+
+        CostScoreSeries = chartResults
+            .Select(r => new ScatterSeries<ObservablePoint>
+            {
+                Name = r.Result.ParkName,
+                Values =
+                [
+                    new ObservablePoint(
+                        (double)r.Result.Score,
+                        (double)r.Result.Costs!.Monthly)
+                ],
+                GeometrySize = 12,
+                XToolTipLabelFormatter = point =>
+                    $"Pontuação AHP: {((double)point.Model!.X!).ToString("F3", CultureInfo.GetCultureInfo("pt-PT"))}",
+                YToolTipLabelFormatter = point =>
+                    $"Custo mensal: {((double)point.Model!.Y!).ToString("N2", CultureInfo.GetCultureInfo("pt-PT"))} €"
+            })
+            .ToArray();
+
+        OnPropertyChanged(nameof(CostScoreSeries));
+    }
 
 
     public ResultRowViewModel? SelectedResult
@@ -157,12 +601,15 @@ public sealed class NewSimulationViewModel : ViewModelBase
 
             var importance = saved.CriterionImportance;
             foreach (var criterion in Criteria)
-                criterion.Importance = importance.TryGetValue(criterion.Kind, out var value) ? value : ImportanceScale.Default;
+                criterion.Importance = importance.TryGetValue(criterion.Kind, out var value)
+                    ? value
+                    : ImportanceScale.Default;
         }
         finally
         {
             _suspendRecalculation = false;
         }
+
         RecalculateWeights();
 
         var missing = saved.CandidateParkIds.Count(id => Parks.All(p => p.Id != id));
@@ -180,6 +627,7 @@ public sealed class NewSimulationViewModel : ViewModelBase
                 : " Execute novamente para ver a contribuição de cada critério (será criada uma nova simulação).");
             StatusMessage = $"Simulação «{saved.Name}» aberta.";
         }
+
         if (missing > 0)
             StatusMessage += $" {missing} parque(s) desta simulação já não existe(m) no catálogo.";
     }
@@ -196,6 +644,7 @@ public sealed class NewSimulationViewModel : ViewModelBase
         {
             _suspendRecalculation = false;
         }
+
         UpdateCostEstimates();
     }
 
@@ -269,6 +718,7 @@ public sealed class NewSimulationViewModel : ViewModelBase
         {
             StatusMessage = "Não foi possível guardar a simulação. Verifique a ligação à base de dados.";
         }
+
         RaiseOutcomeChanged();
     }
 
@@ -280,6 +730,7 @@ public sealed class NewSimulationViewModel : ViewModelBase
         foreach (var result in outcome.Results) Results.Add(new ResultRowViewModel(result, maxScore));
         SelectedResult = Results.FirstOrDefault();
         RaiseOutcomeChanged();
+        UpdateCostScoreChart();
     }
 
     private void ClearResults()
@@ -296,6 +747,9 @@ public sealed class NewSimulationViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasResults));
         OnPropertyChanged(nameof(CanSave));
         OnPropertyChanged(nameof(BestParkText));
+        OnPropertyChanged(nameof(ResultsAnalysisText));
+        OnPropertyChanged(nameof(ResultsAnalysisDocument));
+
         SaveCommand.RaiseCanExecuteChanged();
     }
 
@@ -306,7 +760,9 @@ public sealed class NewSimulationViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasErrors));
     }
 
-    private void SetInput(ref string field, string value, [System.Runtime.CompilerServices.CallerMemberName] string? name = null)
+    private void SetInput(ref string field, string value,
+        [System.Runtime.CompilerServices.CallerMemberName]
+        string? name = null)
     {
         if (!SetProperty(ref field, value, name)) return;
         if (!_suspendRecalculation) UpdateCostEstimates();
@@ -351,6 +807,7 @@ public sealed class NewSimulationViewModel : ViewModelBase
         {
             _suspendRecalculation = false;
         }
+
         RecalculateWeights();
     }
 
@@ -369,9 +826,104 @@ public sealed class NewSimulationViewModel : ViewModelBase
             criterion.BarValue = max > 0 ? (double)(weight / max) : 0;
         }
 
-        var top = Criteria.Where(c => c.ImportanceValue == Criteria.Max(x => x.ImportanceValue)).Select(c => c.Name).ToArray();
+        var top = Criteria.Where(c => c.ImportanceValue == Criteria.Max(x => x.ImportanceValue)).Select(c => c.Name)
+            .ToArray();
         WeightsSummary = Criteria.All(c => c.ImportanceValue == Criteria[0].ImportanceValue)
             ? "Todos os critérios têm a mesma importância: cada um pesa 1/9 na decisão."
             : $"Critério{(top.Length > 1 ? "s" : "")} com mais peso: {string.Join(", ", top)}.";
+    }
+
+
+    private void ExportCsv()
+    {
+        if (_outcome is null || Results.Count == 0)
+        {
+            StatusMessage = "Não existem resultados para exportar.";
+            return;
+        }
+
+        var invalidCharacters = Path.GetInvalidFileNameChars();
+
+        var fileName = new string(
+            _outcome.Name
+                .Select(character =>
+                    invalidCharacters.Contains(character) ? '_' : character)
+                .ToArray());
+
+        if (string.IsNullOrWhiteSpace(fileName))
+            fileName = "simulacao";
+
+        var dialog = new SaveFileDialog
+        {
+            Title = "Exportar resultados da simulação",
+            FileName = fileName + ".csv",
+            DefaultExt = ".csv",
+            AddExtension = true,
+            Filter = "Ficheiros CSV (*.csv)|*.csv",
+            OverwritePrompt = true
+        };
+
+        if (dialog.ShowDialog() != true)
+            return;
+
+        try
+        {
+            var csv = SimulationCsvExporter.ToCsv(_outcome);
+
+            File.WriteAllText(
+                dialog.FileName,
+                csv,
+                new UTF8Encoding(true));
+
+            StatusMessage = "Resultados exportados com sucesso.";
+        }
+        catch (Exception)
+        {
+            StatusMessage = "Não foi possível exportar os resultados CSV.";
+        }
+    }
+
+    private void ExportPdf()
+    {
+        if (_outcome is null || Results.Count == 0)
+        {
+            StatusMessage = "Não existem resultados para exportar.";
+            return;
+        }
+
+        var invalidCharacters = Path.GetInvalidFileNameChars();
+
+        var fileName = new string(
+            _outcome.Name
+                .Select(character =>
+                    invalidCharacters.Contains(character) ? '_' : character)
+                .ToArray());
+
+        if (string.IsNullOrWhiteSpace(fileName))
+            fileName = "simulacao";
+
+        var dialog = new SaveFileDialog
+        {
+            Title = "Exportar relatório PDF",
+            FileName = fileName + ".pdf",
+            DefaultExt = ".pdf",
+            AddExtension = true,
+            Filter = "Documentos PDF (*.pdf)|*.pdf",
+            OverwritePrompt = true
+        };
+
+        if (dialog.ShowDialog() != true)
+            return;
+
+        try
+        {
+            SimulationPdfExporter.Export(_outcome, dialog.FileName);
+
+            StatusMessage = "Relatório PDF exportado com sucesso.";
+        }
+        catch (Exception)
+        {
+            StatusMessage = "Não foi possível exportar o relatório PDF.";
+        }
     }
 }
