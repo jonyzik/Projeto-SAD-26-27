@@ -34,7 +34,10 @@ public sealed class ParkWiseDbContext(DbContextOptions<ParkWiseDbContext> option
         {
             entity.HasKey(x => x.Id);
             entity.Property(x => x.Name).HasMaxLength(200).IsRequired();
+            entity.Property(x => x.District).HasMaxLength(60).IsRequired();
             entity.Property(x => x.City).HasMaxLength(120).IsRequired();
+            entity.Property(x => x.Address).HasMaxLength(300);
+            entity.HasIndex(x => x.Name).IsUnique();
             entity.Property(x => x.Description).HasMaxLength(2000);
             entity.Property(x => x.MonthlyRentPerSquareMetre).HasPrecision(12, 2);
         });
