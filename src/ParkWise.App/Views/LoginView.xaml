@@ -110,7 +110,7 @@
                                Foreground="#B94F3D" FontSize="12" TextWrapping="Wrap"
                                Margin="0,11,0,0" />
 
-                    <Button Content="Entrar no ParkWise"
+                    <Button Content="Entrar no ParkWise" IsDefault="True"
                             Command="{Binding LoginCommand}"
                             Style="{StaticResource ActionButtonStyle}"
                             HorizontalAlignment="Stretch"

@@ -2,10 +2,10 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- Estilos do módulo de simulações. Os pincéis de Theme.xaml são usados como DynamicResource
          porque este dicionário é carregado separadamente. -->
-    <SolidColorBrush x:Key="InputBrush" Color="#0F1E2E" />
-    <SolidColorBrush x:Key="WarningBrush" Color="#F2B84B" />
-    <SolidColorBrush x:Key="DangerBrush" Color="#F07A7A" />
-    <SolidColorBrush x:Key="SuccessBrush" Color="#6FD49B" />
+    <SolidColorBrush x:Key="InputBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="WarningBrush" Color="#B7791F" />
+    <SolidColorBrush x:Key="DangerBrush" Color="#B94F3D" />
+    <SolidColorBrush x:Key="SuccessBrush" Color="#2E7D4F" />
 
     <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
@@ -58,7 +58,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="Background" Value="#1A3A48" />
+                            <Setter Property="Background" Value="#EAF2E3" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.45" />
