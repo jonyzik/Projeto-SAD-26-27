@@ -68,7 +68,8 @@ public sealed class DemoSimulationDataSource : ISimulationDataSource
     private static CandidatePark Park(string id, string name, string city, decimal? rent, int[] scores)
     {
         var kinds = Enum.GetValues<CriterionKind>()
-            .Where(kind => kind != CriterionKind.CompetitiveRentPerSquareMetre)
+            .Where(kind => kind != CriterionKind.CompetitiveRentPerSquareMetre
+                && kind != CriterionKind.GeographicLocation)
             .ToArray();
         return new CandidatePark(Guid.Parse(id), name, city, rent,
             kinds.Select((kind, i) => (kind, score: (decimal)scores[i])).ToDictionary(x => x.kind, x => x.score));

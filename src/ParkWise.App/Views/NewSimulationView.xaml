@@ -10,7 +10,7 @@
         <StackPanel Margin="0,0,12,24">
 
             <!-- Estado e erros -->
-            <Border Background="#173C48" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+            <Border Background="#EAF2E3" CornerRadius="10" Padding="16" Margin="0,0,0,16">
                 <DockPanel>
                     <Button DockPanel.Dock="Right" Content="Ver simulações guardadas" Command="{Binding BackToListCommand}"
                             Style="{StaticResource SecondaryButtonStyle}" Margin="14,0,0,0" />
@@ -19,7 +19,7 @@
                 </DockPanel>
             </Border>
 
-            <Border Background="#3A2328" BorderBrush="{StaticResource DangerBrush}" BorderThickness="1"
+            <Border Background="#FBEAE6" BorderBrush="{StaticResource DangerBrush}" BorderThickness="1"
                     CornerRadius="10" Padding="16" Margin="0,0,0,16"
                     Visibility="{Binding HasErrors, Converter={StaticResource BoolToVisibility}}">
                 <StackPanel>
@@ -218,7 +218,7 @@
                     <TextBlock Text="5. Resultados" Style="{StaticResource SectionTitleStyle}" />
                     <TextBlock Text="{Binding ResultsNotice}" Style="{StaticResource HintTextStyle}" Margin="0,0,0,10" />
 
-                    <Border Background="#173C48" CornerRadius="8" Padding="14" Margin="0,0,0,14">
+                    <Border Background="#EAF2E3" CornerRadius="8" Padding="14" Margin="0,0,0,14">
                         <StackPanel>
                             <TextBlock Text="Parque recomendado" Foreground="{StaticResource MutedBrush}" FontSize="12" />
                             <TextBlock Text="{Binding BestParkText}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,4" />
@@ -246,7 +246,7 @@
                     </DataGrid>
 
                     <!-- Detalhe do parque selecionado -->
-                    <Border Background="#102033" CornerRadius="10" Padding="16" Margin="0,14,0,0"
+                    <Border Background="#F8FAF6" CornerRadius="10" Padding="16" Margin="0,14,0,0"
                             DataContext="{Binding SelectedResult}"
                             Visibility="{Binding DataContext.HasSelectedResult, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}">
                         <StackPanel>

@@ -1,0 +1,52 @@
+PARKWISE - PASSOS PARA A DEMONSTRACAO (modo sem base de dados)
+================================================================
+
+Este modo usa parques ficticios e nao precisa de SQL Server.
+As simulacoes guardadas ficam so em memoria: perdem-se quando a app fecha,
+por isso faca o fluxo todo numa unica sessao.
+
+1. REQUISITOS NO PORTATIL
+   - Windows 10/11
+   - SDK .NET 10  (confirmar com: dotnet --version  ->  10.x)
+     Download: https://dotnet.microsoft.com/download/dotnet/10.0
+
+2. OBTER O CODIGO
+   git fetch origin
+   git switch dev/ahp
+   git pull
+
+3. GARANTIR QUE NAO HA LIGACAO A BASE DE DADOS
+   A variavel PARKWISE_SQLSERVER_CONNECTION NAO deve estar definida.
+   Num terminal novo (PowerShell):
+     $env:PARKWISE_SQLSERVER_CONNECTION = $null
+   Se estiver definida, a app tenta usar o SQL Server e pode falhar.
+
+4. CORRER A APP (a partir da raiz do repositorio)
+   dotnet restore ParkWise.sln
+   dotnet build ParkWise.sln
+   dotnet run --project src\ParkWise.App\ParkWise.App.csproj
+
+5. LOGIN DE DEMONSTRACAO
+   Email:          teste@parkwise.pt
+   Palavra-passe:  ParkWise123!
+   (Enter no teclado tambem faz login.)
+
+6. FLUXO A MOSTRAR
+   Login -> Dashboard -> Pesquisar parques -> Comparar parques
+   -> Nova simulacao (criterios AHP) -> Guardar -> Simulacoes guardadas -> Reabrir
+
+7. ANTES DE AMANHA
+   Fazer o fluxo completo pelo menos uma vez no portatil.
+
+8. SE ALGO FALHAR
+   - A app fecha ao abrir: confirmar o passo 3 e voltar a abrir.
+   - dotnet nao encontrado: instalar o SDK .NET 10 e abrir um terminal novo.
+   - Erro de build: dotnet restore ParkWise.sln e tentar de novo.
+
+NOTAS
+- O login e de demonstracao (credenciais fixas), nao e autenticacao segura.
+- Nao estao implementados: ecras de registo/edicao/importacao de parques,
+  custos operacionais, exportacao. Historico e Definicoes sao informativos.
+- Modo com SQL Server (opcional, nao usar na demonstracao): ver README.md.
+  Guardar simulacoes com a BD pode falhar porque a migracao tem 9 criterios
+  e as simulacoes usam 10 (GeographicLocation). Nao foi testado.
