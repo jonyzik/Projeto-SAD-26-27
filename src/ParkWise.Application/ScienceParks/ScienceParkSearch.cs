@@ -19,7 +19,7 @@ public static class ScienceParkSearch
 
         return parks.Where(park =>
                 Contains(park.Name, name) &&
-                Contains(park.City, location) &&
+                (Contains(park.City, location) || (park.District is not null && Contains(park.District, location))) &&
                 (!minimumPrice.HasValue || park.MonthlyRentPerSquareMetre >= minimumPrice) &&
                 (!maximumPrice.HasValue || park.MonthlyRentPerSquareMetre <= maximumPrice) &&
                 requiredServices.All(service =>

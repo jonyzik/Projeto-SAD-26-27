@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <xs:simpleType name="Pontuacao">
+    <xs:annotation><xs:documentation>Pontuação de 0 a 10; 0 significa que o serviço não existe.</xs:documentation></xs:annotation>
+    <xs:restriction base="xs:decimal">
+      <xs:minInclusive value="0"/>
+      <xs:maxInclusive value="10"/>
+      <xs:fractionDigits value="2"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Preco">
+    <xs:annotation><xs:documentation>Preço mensal por m² em euros; tem de ser positivo.</xs:documentation></xs:annotation>
+    <xs:restriction base="xs:decimal">
+      <xs:minExclusive value="0"/>
+      <xs:fractionDigits value="2"/>
+      <xs:totalDigits value="10"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Texto">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Distrito">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Aveiro"/>
+      <xs:enumeration value="Beja"/>
+      <xs:enumeration value="Braga"/>
+      <xs:enumeration value="Bragança"/>
+      <xs:enumeration value="Castelo Branco"/>
+      <xs:enumeration value="Coimbra"/>
+      <xs:enumeration value="Évora"/>
+      <xs:enumeration value="Faro"/>
+      <xs:enumeration value="Guarda"/>
+      <xs:enumeration value="Leiria"/>
+      <xs:enumeration value="Lisboa"/>
+      <xs:enumeration value="Portalegre"/>
+      <xs:enumeration value="Porto"/>
+      <xs:enumeration value="Santarém"/>
+      <xs:enumeration value="Setúbal"/>
+      <xs:enumeration value="Viana do Castelo"/>
+      <xs:enumeration value="Vila Real"/>
+      <xs:enumeration value="Viseu"/>
+      <xs:enumeration value="Açores"/>
+      <xs:enumeration value="Madeira"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="CriteriosType">
+    <xs:annotation><xs:documentation>Oito critérios pontuados. O critério «Preço» vem de precoM2 e a localização de distrito/cidade.</xs:documentation></xs:annotation>
+    <xs:sequence>
+      <xs:element name="rececionista"        type="Pontuacao"/>
+      <xs:element name="wifi"                type="Pontuacao"/>
+      <xs:element name="salasReunioes"       type="Pontuacao"/>
+      <xs:element name="estacionamento"      type="Pontuacao"/>
+      <xs:element name="transportesPublicos" type="Pontuacao"/>
+      <xs:element name="cantina"             type="Pontuacao"/>
+      <xs:element name="lazer"               type="Pontuacao"/>
+      <xs:element name="climatizacao"        type="Pontuacao"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ParqueType">
+    <xs:sequence>
+      <xs:element name="nome"      type="Texto"/>
+      <xs:element name="distrito"  type="Distrito"/>
+      <xs:element name="cidade"    type="Texto"/>
+      <xs:element name="morada"    type="Texto" minOccurs="0"/>
+      <xs:element name="descricao" type="Texto" minOccurs="0"/>
+      <xs:element name="precoM2"   type="Preco"/>
+      <xs:element name="criterios" type="CriteriosType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="parques">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="parque" type="ParqueType" minOccurs="1" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>

@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<parques xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="parques.xsd">
+
+    <parque>
+        <nome>TagusPark</nome>
+        <distrito>Lisboa</distrito>
+        <cidade>Oeiras</cidade>
+        <morada>Taguspark, Núcleo Central, 2740-122 Oeiras</morada>
+        <precoM2>15.00</precoM2>
+        <criterios>
+            <rececionista>8</rececionista>
+            <wifi>9</wifi>
+            <salasReunioes>9</salasReunioes>
+            <estacionamento>8</estacionamento>
+            <transportesPublicos>6</transportesPublicos>
+            <cantina>9</cantina>
+            <lazer>7</lazer>
+            <climatizacao>8</climatizacao>
+        </criterios>
+    </parque>
+
+    <parque>
+        <nome>VougaPark</nome>
+        <distrito>Aveiro</distrito>
+        <cidade>Sever do Vouga</cidade>
+        <morada>Lugar da Estação, 3740-070 Paradela, Sever do Vouga</morada>
+        <precoM2>8.00</precoM2>
+        <criterios>
+            <rececionista>5</rececionista>
+            <wifi>7</wifi>
+            <salasReunioes>7</salasReunioes>
+            <estacionamento>8</estacionamento>
+            <transportesPublicos>0</transportesPublicos>
+            <cantina>0</cantina>
+            <lazer>6</lazer>
+            <climatizacao>6</climatizacao>
+        </criterios>
+    </parque>
+
+    <parque>
+        <nome>Instituto Pedro Nunes</nome>
+        <distrito>Coimbra</distrito>
+        <cidade>Coimbra</cidade>
+        <morada>Rua Pedro Nunes, 3030-199 Coimbra</morada>
+        <precoM2>10.00</precoM2>
+        <criterios>
+            <rececionista>8</rececionista>
+            <wifi>8</wifi>
+            <salasReunioes>8</salasReunioes>
+            <estacionamento>8</estacionamento>
+            <transportesPublicos>7</transportesPublicos>
+            <cantina>5</cantina>
+            <lazer>0</lazer>
+            <climatizacao>8</climatizacao>
+        </criterios>
+    </parque>
+
+    <parque>
+        <nome>Startup Madeira</nome>
+        <distrito>Madeira</distrito>
+        <cidade>Funchal</cidade>
+        <morada>Campus da Penteada, 9020-105 Funchal</morada>
+        <precoM2>13.00</precoM2>
+        <criterios>
+            <rececionista>7</rececionista>
+            <wifi>8</wifi>
+            <salasReunioes>7</salasReunioes>
+            <estacionamento>8</estacionamento>
+            <transportesPublicos>7</transportesPublicos>
+            <cantina>7</cantina>
+            <lazer>5</lazer>
+            <climatizacao>9</climatizacao>
+        </criterios>
+    </parque>
+
+    <parque>
+        <nome>FeiraPark</nome>
+        <distrito>Aveiro</distrito>
+        <cidade>Santa Maria da Feira</cidade>
+        <morada>Rua do Feira Park, 50 4520-632 São João de Ver Santa Maria da Feira</morada>
+        <precoM2>9.00</precoM2>
+        <criterios>
+            <rececionista>0</rececionista>
+            <wifi>6</wifi>
+            <salasReunioes>6</salasReunioes>
+            <estacionamento>8</estacionamento>
+            <transportesPublicos>4</transportesPublicos>
+            <cantina>6</cantina>
+            <lazer>6</lazer>
+            <climatizacao>6</climatizacao>
+        </criterios>
+    </parque>
+
+    <parque>
+        <nome>Biocant Park</nome>
+        <distrito>Coimbra</distrito>
+        <cidade>Cantanhede</cidade>
+        <morada>Parque Tecnológico de Cantanhede, Núcleo 4 Lote 2, 3060-197 Cantanhede</morada>
+        <precoM2>12.50</precoM2>
+        <criterios>
+            <rececionista>6</rececionista>
+            <wifi>8</wifi>
+            <salasReunioes>7</salasReunioes>
+            <estacionamento>8</estacionamento>
+            <transportesPublicos>0</transportesPublicos>
+            <cantina>5</cantina>
+            <lazer>0</lazer>
+            <climatizacao>8</climatizacao>
+        </criterios>
+    </parque>
+
+    <parque>
+        <nome>LISPOLIS</nome>
+        <distrito>Lisboa</distrito>
+        <cidade>Lisboa</cidade>
+        <morada>Estr. Paço do Lumiar 44, 1600-546 Lisboa</morada>
+        <precoM2>14.00</precoM2>
+        <criterios>
+            <rececionista>8</rececionista>
+            <wifi>8</wifi>
+            <salasReunioes>9</salasReunioes>
+            <estacionamento>6</estacionamento>
+            <transportesPublicos>8</transportesPublicos>
+            <cantina>5</cantina>
+            <lazer>0</lazer>
+            <climatizacao>7</climatizacao>
+        </criterios>
+    </parque>
+
+    <parque>
+        <nome>DNA Cascais</nome>
+        <distrito>Lisboa</distrito>
+        <cidade>Cascais</cidade>
+        <morada>DNA CASCAIS, R. Cruz de Popa, 2645-449 Alcabideche</morada>
+        <precoM2>10.00</precoM2>
+        <criterios>
+            <rececionista>7</rececionista>
+            <wifi>8</wifi>
+            <salasReunioes>7</salasReunioes>
+            <estacionamento>7</estacionamento>
+            <transportesPublicos>5</transportesPublicos>
+            <cantina>5</cantina>
+            <lazer>6</lazer>
+            <climatizacao>7</climatizacao>
+        </criterios>
+    </parque>
+
+    <parque>
+        <nome>Sanjotec</nome>
+        <distrito>Aveiro</distrito>
+        <cidade>São João da Madeira</cidade>
+        <morada>R. de Fundões 151, 3700-121 São João da Madeira</morada>
+        <precoM2>10.50</precoM2>
+        <criterios>
+            <rececionista>6</rececionista>
+            <wifi>8</wifi>
+            <salasReunioes>8</salasReunioes>
+            <estacionamento>7</estacionamento>
+            <transportesPublicos>6</transportesPublicos>
+            <cantina>5</cantina>
+            <lazer>0</lazer>
+            <climatizacao>7</climatizacao>
+        </criterios>
+    </parque>
+
+    <parque>
+        <nome>InCubo</nome>
+        <distrito>Viana do Castelo</distrito>
+        <cidade>Guilhadeses</cidade>
+        <morada>4970-786 Guilhadeses</morada>
+        <precoM2>14.50</precoM2>
+        <criterios>
+            <rececionista>0</rececionista>
+            <wifi>7</wifi>
+            <salasReunioes>5</salasReunioes>
+            <estacionamento>8</estacionamento>
+            <transportesPublicos>0</transportesPublicos>
+            <cantina>0</cantina>
+            <lazer>6</lazer>
+            <climatizacao>6</climatizacao>
+        </criterios>
+    </parque>
+
+</parques>

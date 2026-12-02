@@ -1,5 +1,21 @@
 # Base de dados
 
-O modelo EF Core está em `src/ParkWise.Infrastructure/Persistence/ParkWiseDbContext.cs` e aponta para SQL Server. Os nove critérios obrigatórios estão configurados como dados de referência no modelo; só serão inseridos quando uma migração futura for criada e aplicada.
+O modelo EF Core está em `src/ParkWise.Infrastructure/Persistence/ParkWiseDbContext.cs` e aponta para SQL Server. Os nove critérios obrigatórios são dados de referência inseridos pela migração `InitialCreate`.
 
-Esta fase não inclui migrações, scripts SQL, criação automática de bases de dados ou dados reais de parques. Configurar a ligação local através de `PARKWISE_SQLSERVER_CONNECTION` quando houver um servidor SQL Server Express disponível.
+## Parques (`dev/parques`)
+
+- `TechnologyParks` guarda nome (único), distrito, cidade, morada, descrição e preço mensal por m². `ParkEvaluations` guarda uma linha por critério: os 8 serviços com pontuação de 0 a 10 (**0 = o serviço não existe**) e o critério «preço», com o preço como valor informativo.
+- O critério de localização não tem pontuação: compara-se o distrito/cidade do parque com a preferência da empresa.
+- A importação XML (RF4) valida o ficheiro com `database/parques.xsd` (embebido no assembly `ParkWise.Application`) e é tudo ou nada. Um parque com o mesmo nome é atualizado. Exemplo: `database/parques.xml`.
+- Serviços: `IScienceParkService` (criar, editar, obter), `IScienceParkImporter` (importar XML) e `IScienceParkCatalog` (pesquisa e comparação), com implementações EF Core registadas quando `PARKWISE_SQLSERVER_CONNECTION` está definida.
+
+## Migrações
+
+Não aplicar nenhuma migração sem confirmar o ambiente de destino. Para criar a base de dados local:
+
+```powershell
+dotnet tool install --global dotnet-ef
+dotnet ef database update --project src/ParkWise.Infrastructure --startup-project src/ParkWise.Infrastructure
+```
+
+O `ParkWiseDbContextFactory` usa `PARKWISE_SQLSERVER_CONNECTION` ou, se não existir, `.\SQLEXPRESS` local. Esta fase não cria bases de dados automaticamente. Depois de alterar o modelo, verificar com `dotnet ef migrations has-pending-model-changes`.

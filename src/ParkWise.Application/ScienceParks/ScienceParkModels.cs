@@ -9,7 +9,8 @@ public sealed record SciencePark(
     string Description,
     decimal? MonthlyRentPerSquareMetre,
     IReadOnlyDictionary<CriterionKind, bool> AvailableServices,
-    ScienceParkCoordinates? Coordinates = null);
+    ScienceParkCoordinates? Coordinates = null,
+    string? District = null);
 
 public sealed record ScienceParkCoordinates(double Latitude, double Longitude)
 {
