@@ -50,6 +50,7 @@ public sealed class ScienceParkManagementTests
     {
         Assert.AreEqual(8, ScienceParkInputValidator.ScoredCriteria.Count);
         Assert.IsFalse(ScienceParkInputValidator.ScoredCriteria.Contains(CriterionKind.CompetitiveRentPerSquareMetre));
+        Assert.IsFalse(ScienceParkInputValidator.ScoredCriteria.Contains(CriterionKind.GeographicLocation));
     }
 
     [TestMethod]

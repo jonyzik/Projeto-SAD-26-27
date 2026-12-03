@@ -8,4 +8,5 @@ public sealed class CompanyRequirements
 {
     public decimal RequiredAreaSquareMetres { get; set; }
     public int ContractDurationMonths { get; set; }
+    public string PreferredCity { get; set; } = string.Empty;
 }

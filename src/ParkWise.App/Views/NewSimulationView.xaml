@@ -56,13 +56,17 @@
                 </StackPanel>
             </Border>
 
-            <!-- 2. Área e contrato -->
+            <!-- 2. Necessidades da empresa -->
             <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
                 <StackPanel>
-                    <TextBlock Text="2. Área e contrato" Style="{StaticResource SectionTitleStyle}" />
-                    <TextBlock Text="Servem para calcular os custos operacionais de cada parque: custo mensal = área × preço por m² do parque; custo total = custo mensal × meses de contrato."
+                    <TextBlock Text="2. Necessidades da empresa" Style="{StaticResource SectionTitleStyle}" />
+                    <TextBlock Text="A cidade preferida pesa na avaliação geográfica; a área e o contrato calculam os custos operacionais."
                                Style="{StaticResource HintTextStyle}" Margin="0,0,0,14" />
                     <UniformGrid Columns="3">
+                        <StackPanel Style="{StaticResource FieldPanelStyle}">
+                            <TextBlock Text="Cidade preferida *" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox Text="{Binding PreferredCityText, UpdateSourceTrigger=PropertyChanged}" MaxLength="120" />
+                        </StackPanel>
                         <StackPanel Style="{StaticResource FieldPanelStyle}">
                             <TextBlock Text="Área necessária (m²) *" Style="{StaticResource FieldLabelStyle}" />
                             <TextBox Text="{Binding AreaText, UpdateSourceTrigger=PropertyChanged}" />
@@ -140,7 +144,7 @@
                         <TextBlock Text="4. Importância dos critérios (método AHP)" Style="{StaticResource SectionTitleStyle}" />
                     </DockPanel>
                     <TextBlock Style="{StaticResource HintTextStyle}" Margin="0,0,0,16"
-                               Text="Indique a importância de cada critério para a empresa, de 1 (mínima) a 9 (máxima). As notas são convertidas na matriz de comparação par a par do AHP e os pesos são recalculados de imediato. Marque «Obrigatório» para excluir parques sem esse serviço (pontuação 0)." />
+                               Text="Indique a importância de cada critério para a empresa, de 1 (mínima) a 9 (máxima). As notas são convertidas na matriz de comparação par a par do AHP e os pesos são recalculados de imediato. Marque «Obrigatório» para excluir parques fora da cidade preferida ou sem o serviço (pontuação 0)." />
 
                     <Grid Margin="0,0,0,6">
                         <Grid.ColumnDefinitions>

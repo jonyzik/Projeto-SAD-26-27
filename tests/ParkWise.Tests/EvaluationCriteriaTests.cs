@@ -9,14 +9,12 @@ namespace ParkWise.Tests;
 public sealed class EvaluationCriteriaTests
 {
     [TestMethod]
-    public void RequiredCriteriaContainNineUniqueKinds()
+    public void RequiredCriteriaContainTenUniqueKindsIncludingGeographicLocation()
     {
-        Assert.AreEqual(9, EvaluationCriteria.Required.Count);
-        Assert.AreEqual(9, EvaluationCriteria.Required.Select(x => x.Kind).Distinct().Count());
+        Assert.AreEqual(10, EvaluationCriteria.Required.Count);
+        Assert.AreEqual(10, EvaluationCriteria.Required.Select(x => x.Kind).Distinct().Count());
         CollectionAssert.AreEquivalent(
-            Enum.GetValues<CriterionKind>()
-                .Where(kind => kind != CriterionKind.GeographicLocation)
-                .ToList(),
+            Enum.GetValues<CriterionKind>().ToList(),
             EvaluationCriteria.Required.Select(x => x.Kind).ToList());
     }
 

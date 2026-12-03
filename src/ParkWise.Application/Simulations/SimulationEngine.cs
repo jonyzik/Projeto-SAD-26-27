@@ -9,8 +9,8 @@ namespace ParkWise.Application.Simulations;
 /// de 1 a 9 que o utilizador dá a cada critério), calcula os custos
 /// operacionais (área × preço/m²), exclui os parques sem preço, com avaliação incompleta ou sem um critério
 /// obrigatório, e ordena os restantes.
-/// O critério «Preço competitivo da área alugada» é avaliado com o custo operacional mensal calculado
-/// (menor custo → maior prioridade), integrando os custos no modelo AHP.
+/// A localização é avaliada pela correspondência entre a cidade do parque e a cidade preferida.
+/// O critério de preço usa o custo operacional mensal calculado (menor custo → maior prioridade).
 /// </summary>
 public sealed class SimulationEngine(IAhpEngine ahpEngine)
 {
@@ -82,9 +82,14 @@ public sealed class SimulationEngine(IAhpEngine ahpEngine)
             for (var c = 0; c < Criteria.Count; c++)
             {
                 var kind = Criteria[c];
-                var raw = eligible.Select(item => kind == CriterionKind.CompetitiveRentPerSquareMetre
-                    ? 1.0 / Math.Max((double)item.Costs!.Monthly, 0.01)
-                    : Math.Max(0, (double)item.Park.Scores[kind])).ToArray();
+                var raw = eligible.Select(item => kind switch
+                {
+                    CriterionKind.CompetitiveRentPerSquareMetre =>
+                        1.0 / Math.Max((double)item.Costs!.Monthly, 0.01),
+                    CriterionKind.GeographicLocation =>
+                        IsPreferredCity(item.Park.City, request.Needs.PreferredCity) ? 1.0 : 0.0,
+                    _ => Math.Max(0, (double)item.Park.Scores[kind])
+                }).ToArray();
                 var sum = raw.Sum();
                 for (var a = 0; a < eligible.Length; a++)
                     localPriorities[a, c] = sum > 0 ? raw[a] / sum : 1.0 / eligible.Length;
@@ -151,17 +156,27 @@ public sealed class SimulationEngine(IAhpEngine ahpEngine)
             costs = OperationalCostCalculator.Calculate(park.MonthlyRentPerSquareMetre.Value, needs);
 
         var missing = Criteria
-            .Where(kind => kind != CriterionKind.CompetitiveRentPerSquareMetre && !park.Scores.ContainsKey(kind))
+            .Where(kind => kind != CriterionKind.CompetitiveRentPerSquareMetre &&
+                kind != CriterionKind.GeographicLocation &&
+                !park.Scores.ContainsKey(kind))
             .ToArray();
         if (missing.Length > 0)
             reasons.Add($"Avaliação incompleta: falta {string.Join(", ", missing.Select(kind => CriterionNames[kind]))}.");
 
         foreach (var kind in request.MandatoryCriteria.Where(kind => kind != CriterionKind.CompetitiveRentPerSquareMetre))
-            if (park.Scores.TryGetValue(kind, out var score) && score <= 0)
+        {
+            var score = kind == CriterionKind.GeographicLocation
+                ? IsPreferredCity(park.City, request.Needs.PreferredCity) ? 1m : 0m
+                : park.Scores.GetValueOrDefault(kind);
+            if (score <= 0)
                 reasons.Add($"Não cumpre o critério obrigatório «{CriterionNames[kind]}».");
+        }
 
         return new EvaluatedPark(park, costs, reasons);
     }
+
+    private static bool IsPreferredCity(string city, string preferredCity) =>
+        string.Equals(city.Trim(), preferredCity.Trim(), StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// Pontos fortes e fracos: critérios em que a prioridade local do parque mais se afasta da média

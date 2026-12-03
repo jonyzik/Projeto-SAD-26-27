@@ -26,7 +26,7 @@ internal static class SimulationTestData
         CompanyNeeds? needs = null,
         IReadOnlyCollection<CriterionKind>? mandatory = null,
         string name = "Teste") =>
-        new(name, null, needs ?? CompanyNeeds.Default,
+        new(name, null, needs ?? new CompanyNeeds(120m, 36, "Porto"),
             parks.Select(park => park.Id).ToArray(),
             importance ?? new Dictionary<CriterionKind, int>(),
             mandatory ?? []);

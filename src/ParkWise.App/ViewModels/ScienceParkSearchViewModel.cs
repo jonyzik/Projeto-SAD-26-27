@@ -35,7 +35,8 @@ public sealed class ScienceParkSearchViewModel : ViewModelBase
         _pageState = pageState;
         _navigation = navigation;
         ServiceFilters = EvaluationCriteria.Required
-            .Where(criterion => criterion.Kind != CriterionKind.CompetitiveRentPerSquareMetre)
+            .Where(criterion => criterion.Kind != CriterionKind.CompetitiveRentPerSquareMetre &&
+                criterion.Kind != CriterionKind.GeographicLocation)
             .Select(criterion => new ServiceFilterViewModel(criterion.Kind, criterion.Name, ApplyFilters))
             .ToArray();
         RefreshCommand = new AsyncRelayCommand(LoadAsync, exception =>

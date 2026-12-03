@@ -30,6 +30,7 @@ public sealed class ScienceParkRankingService
             var missingCriteria = EvaluationCriteria.Required
                 .Where(criterion =>
                     criterion.Kind != CriterionKind.CompetitiveRentPerSquareMetre &&
+                    criterion.Kind != CriterionKind.GeographicLocation &&
                     (availableServices is null || !availableServices.ContainsKey(criterion.Kind)))
                 .Select(criterion => criterion.Name)
                 .ToList();

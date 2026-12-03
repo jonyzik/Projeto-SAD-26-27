@@ -22,6 +22,7 @@ public sealed class NewSimulationViewModel : ViewModelBase
     private string? _description;
     private string _areaText = string.Empty;
     private string _monthsText = string.Empty;
+    private string _preferredCityText = string.Empty;
 
     private string _statusMessage = "A carregar parques...";
     private string _weightsSummary = string.Empty;
@@ -75,6 +76,7 @@ public sealed class NewSimulationViewModel : ViewModelBase
     public string? Description { get => _description; set => SetProperty(ref _description, value); }
     public string AreaText { get => _areaText; set => SetInput(ref _areaText, value); }
     public string MonthsText { get => _monthsText; set => SetInput(ref _monthsText, value); }
+    public string PreferredCityText { get => _preferredCityText; set => SetInput(ref _preferredCityText, value); }
 
     #endregion
 
@@ -195,6 +197,7 @@ public sealed class NewSimulationViewModel : ViewModelBase
         {
             AreaText = NumberInput.Format(needs.RequiredAreaSquareMetres);
             MonthsText = needs.ContractDurationMonths.ToString(NumberInput.Portuguese);
+            PreferredCityText = needs.PreferredCity;
         }
         finally
         {
@@ -211,7 +214,7 @@ public sealed class NewSimulationViewModel : ViewModelBase
             errors.Add("«Área necessária» tem de ser um número.");
         if (!NumberInput.TryParseInt(MonthsText, out var months))
             errors.Add("«Duração do contrato» tem de ser um número inteiro.");
-        return errors.Count > initialErrors ? null : new CompanyNeeds(area, months);
+        return errors.Count > initialErrors ? null : new CompanyNeeds(area, months, PreferredCityText);
     }
 
     private SimulationRequest? TryBuildRequest(List<string> errors)
@@ -375,7 +378,7 @@ public sealed class NewSimulationViewModel : ViewModelBase
 
         var top = Criteria.Where(c => c.ImportanceValue == Criteria.Max(x => x.ImportanceValue)).Select(c => c.Name).ToArray();
         WeightsSummary = Criteria.All(c => c.ImportanceValue == Criteria[0].ImportanceValue)
-            ? "Todos os critérios têm a mesma importância: cada um pesa 1/9 na decisão."
+            ? "Todos os critérios têm a mesma importância: cada um pesa 1/10 na decisão."
             : $"Critério{(top.Length > 1 ? "s" : "")} com mais peso: {string.Join(", ", top)}.";
     }
 }

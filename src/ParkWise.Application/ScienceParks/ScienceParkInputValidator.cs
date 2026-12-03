@@ -8,11 +8,12 @@ public static class ScienceParkInputValidator
     public const decimal MinimumScore = 0m;
     public const decimal MaximumScore = 10m;
 
-    /// <summary>Critérios com pontuação própria: os nove obrigatórios menos o preço, que vem do preço por m².</summary>
+    /// <summary>Critérios com pontuação própria: serviços, sem localização (cidade) ou preço.</summary>
     public static IReadOnlyList<CriterionKind> ScoredCriteria { get; } =
         EvaluationCriteria.Required
             .Select(criterion => criterion.Kind)
-            .Where(kind => kind != CriterionKind.CompetitiveRentPerSquareMetre)
+            .Where(kind => kind != CriterionKind.CompetitiveRentPerSquareMetre &&
+                kind != CriterionKind.GeographicLocation)
             .ToArray();
 
     public static IReadOnlyList<string> Validate(ScienceParkInput input)

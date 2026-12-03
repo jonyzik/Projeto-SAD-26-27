@@ -64,7 +64,7 @@ public sealed class DemoSimulationDataSource : ISimulationDataSource
         lock (_gate) return Task.FromResult(_saved.RemoveAll(outcome => outcome.Id == id) > 0);
     }
 
-    // As pontuações seguem a ordem dos oito critérios qualitativos do catálogo; o preço é o nono critério.
+    // As pontuações seguem a ordem dos oito serviços; localização e preço são calculados separadamente.
     private static CandidatePark Park(string id, string name, string city, decimal? rent, int[] scores)
     {
         var kinds = Enum.GetValues<CriterionKind>()
