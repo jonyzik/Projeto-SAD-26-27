@@ -37,6 +37,7 @@ public sealed class DemoScienceParkCatalog : IScienceParkCatalog
 
     private static IReadOnlyDictionary<CriterionKind, bool> Services(params CriterionKind[] unavailable) =>
         EvaluationCriteria.Required
-            .Where(criterion => criterion.Kind != CriterionKind.CompetitiveRentPerSquareMetre)
+            .Where(criterion => criterion.Kind != CriterionKind.CompetitiveRentPerSquareMetre &&
+                criterion.Kind != CriterionKind.GeographicLocation)
             .ToDictionary(criterion => criterion.Kind, criterion => !unavailable.Contains(criterion.Kind));
 }

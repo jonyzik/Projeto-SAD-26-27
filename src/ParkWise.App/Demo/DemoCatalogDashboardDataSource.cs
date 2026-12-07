@@ -21,6 +21,8 @@ public sealed class DemoCatalogDashboardDataSource(IScienceParkCatalog catalog) 
             EvaluationCriteria.Required.Count(criterion =>
                 criterion.Kind == CriterionKind.CompetitiveRentPerSquareMetre
                     ? park.MonthlyRentPerSquareMetre is > 0
+                    : criterion.Kind == CriterionKind.GeographicLocation
+                        ? !string.IsNullOrWhiteSpace(park.City)
                     : park.AvailableServices.ContainsKey(criterion.Kind)))).ToArray();
 
         return new DashboardData(parks, [], data.IsDemonstration);

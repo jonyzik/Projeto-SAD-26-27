@@ -6,6 +6,7 @@ public static class EvaluationCriteria
 {
     public static IReadOnlyList<(CriterionKind Kind, string Name)> Required { get; } =
     [
+        (CriterionKind.GeographicLocation, "Localização preferida (cidade)"),
         (CriterionKind.Receptionist, "Rececionista"),
         (CriterionKind.Wifi, "Rede Wi-Fi"),
         (CriterionKind.MeetingRooms, "Salas para reuniões"),

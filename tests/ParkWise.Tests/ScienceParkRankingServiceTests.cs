@@ -123,6 +123,7 @@ public sealed class ScienceParkRankingServiceTests
             string.Empty,
             rent,
             EvaluationCriteria.Required
-                .Where(criterion => criterion.Kind != CriterionKind.CompetitiveRentPerSquareMetre)
+                .Where(criterion => criterion.Kind != CriterionKind.CompetitiveRentPerSquareMetre &&
+                    criterion.Kind != CriterionKind.GeographicLocation)
                 .ToDictionary(criterion => criterion.Kind, criterion => !unavailable.Contains(criterion.Kind)));
 }

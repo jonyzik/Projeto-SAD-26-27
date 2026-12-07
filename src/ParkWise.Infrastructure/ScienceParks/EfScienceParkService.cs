@@ -116,7 +116,7 @@ public sealed class EfScienceParkService(IDbContextFactory<ParkWiseDbContext> co
         foreach (var kind in ScienceParkInputValidator.ScoredCriteria)
             SetScore(park, criterionIds[kind], input.Scores[kind], null);
 
-        // O nono critério fica registado para que o parque conte como «disponível para comparação» na dashboard.
+        // O preço é registado para que o parque conte como «disponível para comparação» na dashboard.
         SetScore(park, criterionIds[CriterionKind.CompetitiveRentPerSquareMetre], input.MonthlyRentPerSquareMetre, PriceNote);
     }
 

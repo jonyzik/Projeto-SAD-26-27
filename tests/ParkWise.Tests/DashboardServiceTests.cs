@@ -12,12 +12,12 @@ public sealed class DashboardServiceTests
         var oldest = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         var parks = new[]
         {
-            Park("A", 8.50m, 9, oldest),
-            Park("B", 14m, 9, oldest.AddDays(2)),
+            Park("A", 8.50m, 10, oldest),
+            Park("B", 14m, 10, oldest.AddDays(2)),
             Park("C", 22m, 7, oldest.AddDays(1)),
-            Park("D", null, 9, oldest.AddDays(3)),
-            Park("E", 0m, 9, oldest.AddDays(4)),
-            Park("F", 35m, 9, oldest.AddDays(5))
+            Park("D", null, 10, oldest.AddDays(3)),
+            Park("E", 0m, 10, oldest.AddDays(4)),
+            Park("F", 35m, 10, oldest.AddDays(5))
         };
         var simulations = new[]
         {
@@ -61,10 +61,10 @@ public sealed class DashboardServiceTests
         var date = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         var parks = new[]
         {
-            Park("Dez", 10m, 9, date),
-            Park("Vinte", 20m, 9, date),
-            Park("Trinta", 30m, 9, date),
-            Park("Inválido", -5m, 9, date)
+            Park("Dez", 10m, 10, date),
+            Park("Vinte", 20m, 10, date),
+            Park("Trinta", 30m, 10, date),
+            Park("Inválido", -5m, 10, date)
         };
         var service = new DashboardService(new StubSource(new DashboardData(
             parks, Array.Empty<DashboardSimulation>(), false)));

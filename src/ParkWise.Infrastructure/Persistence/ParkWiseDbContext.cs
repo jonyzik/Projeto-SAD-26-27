@@ -80,6 +80,7 @@ public sealed class ParkWiseDbContext(DbContextOptions<ParkWiseDbContext> option
             {
                 owned.Property(p => p.RequiredAreaSquareMetres).HasColumnName("RequiredAreaSquareMetres").HasPrecision(12, 2);
                 owned.Property(p => p.ContractDurationMonths).HasColumnName("ContractDurationMonths");
+                owned.Property(p => p.PreferredCity).HasColumnName("PreferredCity").HasMaxLength(120).IsRequired();
             });
             entity.Navigation(x => x.Requirements).IsRequired();
         });

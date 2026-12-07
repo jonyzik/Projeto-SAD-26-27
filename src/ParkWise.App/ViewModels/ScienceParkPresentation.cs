@@ -18,6 +18,8 @@ public static class ScienceParkPresentation
         {
             if (criterion.Kind == CriterionKind.CompetitiveRentPerSquareMetre)
                 return new ScienceParkCriterionRow(criterion.Name, Price(park.MonthlyRentPerSquareMetre));
+            if (criterion.Kind == CriterionKind.GeographicLocation)
+                return new ScienceParkCriterionRow(criterion.Name, park.City);
 
             return new ScienceParkCriterionRow(criterion.Name,
                 park.AvailableServices.TryGetValue(criterion.Kind, out var available)

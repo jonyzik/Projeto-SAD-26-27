@@ -130,6 +130,12 @@ namespace ParkWise.Infrastructure.Migrations
                             Id = 9,
                             Kind = 9,
                             Name = "Preço competitivo da área alugada, por m²"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Kind = 10,
+                            Name = "Localização preferida (cidade)"
                         });
                 });
 
@@ -418,6 +424,12 @@ namespace ParkWise.Infrastructure.Migrations
                             b1.Property<int>("ContractDurationMonths")
                                 .HasColumnType("int")
                                 .HasColumnName("ContractDurationMonths");
+
+                            b1.Property<string>("PreferredCity")
+                                .IsRequired()
+                                .HasMaxLength(120)
+                                .HasColumnType("nvarchar(120)")
+                                .HasColumnName("PreferredCity");
 
                             b1.Property<decimal>("RequiredAreaSquareMetres")
                                 .HasPrecision(12, 2)

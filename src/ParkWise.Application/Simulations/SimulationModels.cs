@@ -3,10 +3,12 @@ using ParkWise.Core.Enums;
 namespace ParkWise.Application.Simulations;
 
 /// <summary>
-/// Dados da empresa necessários para calcular os custos operacionais: a área a arrendar
-/// e a duração do contrato.
+/// Necessidades da empresa usadas na comparação: a área, a duração do contrato e a cidade preferida.
 /// </summary>
-public sealed record CompanyNeeds(decimal RequiredAreaSquareMetres, int ContractDurationMonths)
+public sealed record CompanyNeeds(
+    decimal RequiredAreaSquareMetres,
+    int ContractDurationMonths,
+    string PreferredCity = "")
 {
     public static CompanyNeeds Default { get; } = new(120m, 36);
 }

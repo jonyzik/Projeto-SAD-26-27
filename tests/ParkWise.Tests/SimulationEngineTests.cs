@@ -16,10 +16,10 @@ public sealed class SimulationEngineTests
     {
         var preview = _engine.CalculateWeights(new Dictionary<CriterionKind, int>());
 
-        Assert.AreEqual(9, preview.Weights.Count);
+        Assert.AreEqual(10, preview.Weights.Count);
         foreach (var weight in preview.Weights)
         {
-            Assert.AreEqual(1m / 9m, weight.Weight, 0.000001m);
+            Assert.AreEqual(1m / 10m, weight.Weight, 0.000001m);
             Assert.AreEqual(ImportanceScale.Default, weight.Importance);
         }
         Assert.IsTrue(preview.Consistency.IsAcceptable);
@@ -35,10 +35,10 @@ public sealed class SimulationEngineTests
         var preview = _engine.CalculateWeights(importance);
 
         decimal W(CriterionKind kind) => preview.Weights.Single(w => w.Kind == kind).Weight;
-        // Soma das notas = 9 + 1 + 7 × 3 = 31, por isso Wi-Fi = 9/31, lazer = 1/31 e os restantes 3/31.
-        Assert.AreEqual(9m / 31m, W(CriterionKind.Wifi), 0.00001m);
-        Assert.AreEqual(1m / 31m, W(CriterionKind.LeisureArea), 0.00001m);
-        Assert.AreEqual(3m / 31m, W(CriterionKind.Parking), 0.00001m);
+        // Soma das notas = 9 + 1 + 8 × 3 = 34, por isso Wi-Fi = 9/34, lazer = 1/34 e os restantes 3/34.
+        Assert.AreEqual(9m / 34m, W(CriterionKind.Wifi), 0.00001m);
+        Assert.AreEqual(1m / 34m, W(CriterionKind.LeisureArea), 0.00001m);
+        Assert.AreEqual(3m / 34m, W(CriterionKind.Parking), 0.00001m);
         Assert.AreEqual(1m, preview.Weights.Sum(w => w.Weight), 0.00001m);
         Assert.AreEqual(0m, preview.Consistency.ConsistencyRatio, 0.0001m);
     }
@@ -86,6 +86,32 @@ public sealed class SimulationEngineTests
         Assert.AreEqual("Com Wi-Fi", outcome.BestResult!.ParkName);
         CollectionAssert.Contains(outcome.BestResult.Strengths.ToList(), "Rede Wi-Fi");
         CollectionAssert.Contains(outcome.Results.Single(r => r.ParkName == "Sem Wi-Fi").Weaknesses.ToList(), "Rede Wi-Fi");
+    }
+
+    [TestMethod]
+    public void PreferredCityContributesToRankingAndMandatoryLocationExcludesOtherCities()
+    {
+        var preferred = Park("Cidade preferida", 10m, city: "Porto");
+        var other = Park("Outra cidade", 10m, city: "Lisboa");
+        var outcome = _engine.Run(Request([other, preferred]), [other, preferred], Now);
+
+        Assert.AreEqual("Cidade preferida", outcome.BestResult!.ParkName);
+        Assert.AreEqual(
+            1m,
+            outcome.BestResult.Contributions.Single(item => item.Kind == CriterionKind.GeographicLocation).LocalPriority);
+        Assert.AreEqual(
+            0m,
+            outcome.Results.Single(result => result.ParkName == "Outra cidade").Contributions
+                .Single(item => item.Kind == CriterionKind.GeographicLocation).LocalPriority);
+
+        var mandatoryLocationOutcome = _engine.Run(
+            Request([other, preferred], mandatory: [CriterionKind.GeographicLocation]),
+            [other, preferred],
+            Now);
+        Assert.AreEqual(1, mandatoryLocationOutcome.RankedResults.Count);
+        Assert.AreEqual("Cidade preferida", mandatoryLocationOutcome.BestResult!.ParkName);
+        Assert.IsTrue(mandatoryLocationOutcome.Results.Single(result => result.ParkName == "Outra cidade")
+            .ExclusionReasons.Any(reason => reason.Contains("Localização preferida", StringComparison.Ordinal)));
     }
 
     [TestMethod]
@@ -143,8 +169,8 @@ public sealed class SimulationEngineTests
         var error = Assert.ThrowsExactly<SimulationValidationException>(() =>
             _engine.Run(Request([a], needs: new CompanyNeeds(0m, 0), name: " "), [a], Now));
 
-        // Nome vazio, área 0, contrato de 0 meses e só um parque.
-        Assert.AreEqual(4, error.Errors.Count);
+        // Nome vazio, área 0, contrato de 0 meses, cidade em falta e só um parque.
+        Assert.AreEqual(5, error.Errors.Count);
     }
 
     [TestMethod]
@@ -153,7 +179,7 @@ public sealed class SimulationEngineTests
         var a = Park("A", 10m);
         var b = Park("B", 12.5m);
 
-        var outcome = _engine.Run(Request([a, b], needs: new CompanyNeeds(80m, 24)), [a, b], Now);
+        var outcome = _engine.Run(Request([a, b], needs: new CompanyNeeds(80m, 24, "Porto")), [a, b], Now);
 
         var costs = outcome.Results.Single(r => r.ParkName == "B").Costs!;
         Assert.AreEqual(1000m, costs.Monthly);

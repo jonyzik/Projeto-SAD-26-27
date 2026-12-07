@@ -22,7 +22,7 @@ public sealed class EfDashboardDataSource(IDbContextFactory<ParkWiseDbContext> c
                 EvaluatedCriteriaCount = park.Evaluations
                     .Select(evaluation => evaluation.EvaluationCriterionId)
                     .Distinct()
-                    .Count()
+                    .Count() + (park.City == "" ? 0 : 1)
             })
             .ToListAsync(cancellationToken);
 

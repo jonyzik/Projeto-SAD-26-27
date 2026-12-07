@@ -58,7 +58,8 @@ public sealed class EfSimulationDataSource(IDbContextFactory<ParkWiseDbContext> 
             Requirements = new CompanyRequirements
             {
                 RequiredAreaSquareMetres = outcome.Needs.RequiredAreaSquareMetres,
-                ContractDurationMonths = outcome.Needs.ContractDurationMonths
+                ContractDurationMonths = outcome.Needs.ContractDurationMonths,
+                PreferredCity = outcome.Needs.PreferredCity
             }
         };
 
@@ -128,7 +129,8 @@ public sealed class EfSimulationDataSource(IDbContextFactory<ParkWiseDbContext> 
         if (simulation is null) return null;
 
         var needs = new CompanyNeeds(
-            simulation.Requirements.RequiredAreaSquareMetres, simulation.Requirements.ContractDurationMonths);
+            simulation.Requirements.RequiredAreaSquareMetres, simulation.Requirements.ContractDurationMonths,
+            simulation.Requirements.PreferredCity);
 
         // Simulações gravadas antes de existir a coluna Importance têm 0: a nota é reconstruída a partir do peso.
         var maxWeight = simulation.CriterionWeights.Select(w => w.Weight).DefaultIfEmpty(0m).Max();

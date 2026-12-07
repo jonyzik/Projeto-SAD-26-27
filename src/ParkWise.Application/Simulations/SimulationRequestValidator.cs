@@ -46,6 +46,10 @@ public static class SimulationRequestValidator
             errors.Add("A área necessária tem de ser superior a 0 m².");
         if (needs.ContractDurationMonths is < 1 or > MaximumContractMonths)
             errors.Add($"A duração do contrato tem de estar entre 1 e {MaximumContractMonths} meses.");
+        if (string.IsNullOrWhiteSpace(needs.PreferredCity))
+            errors.Add("Indique a cidade preferida.");
+        else if (needs.PreferredCity.Trim().Length > 120)
+            errors.Add("A cidade preferida não pode ter mais de 120 caracteres.");
         return errors;
     }
 }
