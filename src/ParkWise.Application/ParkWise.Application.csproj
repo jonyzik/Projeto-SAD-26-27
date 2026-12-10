@@ -3,5 +3,6 @@
   <ItemGroup><ProjectReference Include="..\ParkWise.Core\ParkWise.Core.csproj" /></ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="..\..\database\parques.xsd" LogicalName="ParkWise.Application.parques.xsd" />
+    <PackageReference Include="QuestPDF" Version="2026.9.2" />
   </ItemGroup>
 </Project>
