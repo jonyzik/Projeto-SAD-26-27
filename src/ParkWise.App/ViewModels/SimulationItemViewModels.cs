@@ -102,6 +102,9 @@ public sealed class ResultRowViewModel
         ScoreText = result.IsEligible ? NumberInput.Percent(result.Score) : "—";
         ScoreBar = maxScore > 0 && result.IsEligible ? (double)(result.Score / maxScore) : 0;
         MonthlyCostText = NumberInput.Money(result.Costs?.Monthly);
+        MonthlyCostBar = result.Costs?.Monthly is decimal monthly
+            ? (double)monthly
+            : 0;
         ContractCostText = NumberInput.Money(result.Costs?.ContractTotal);
         StatusText = result.IsEligible ? "Elegível" : string.Join(" ", result.ExclusionReasons);
         StrengthsText = result.Strengths.Count > 0 ? string.Join(" · ", result.Strengths) : "—";
@@ -129,6 +132,7 @@ public sealed class ResultRowViewModel
     public string ScoreText { get; }
     public double ScoreBar { get; }
     public string MonthlyCostText { get; }
+    public double MonthlyCostBar { get; }
     public string ContractCostText { get; }
     public string StatusText { get; }
     public string StrengthsText { get; }

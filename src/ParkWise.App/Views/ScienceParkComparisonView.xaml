@@ -1,70 +1,249 @@
 <UserControl x:Class="ParkWise.App.Views.ScienceParkComparisonView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+
         <StackPanel>
+
+            <!-- Estado -->
             <Border Style="{StaticResource StatusBannerStyle}">
-                <TextBlock Text="{Binding StatusMessage}" Foreground="{StaticResource AccentBrush}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding StatusMessage}"
+                           Foreground="{StaticResource AccentBrush}"
+                           TextWrapping="Wrap" />
             </Border>
 
-            <DockPanel Margin="0,0,0,18">
-                <Button DockPanel.Dock="Right" Content="Configurar critérios AHP"
-                        Command="{Binding StartSimulationCommand}" IsEnabled="{Binding CanPrepareSimulation}"
-                        Style="{StaticResource ActionButtonStyle}" Margin="16,0,0,0" />
-                <Button DockPanel.Dock="Left" Content="← Voltar à pesquisa" Command="{Binding BackCommand}"
+            <!-- Navegação -->
+            <DockPanel Margin="0,0,0,20">
+                <Button DockPanel.Dock="Right"
+                        Content="Configurar critérios AHP"
+                        Command="{Binding StartSimulationCommand}"
+                        IsEnabled="{Binding CanPrepareSimulation}"
+                        Style="{StaticResource ActionButtonStyle}"
+                        Margin="16,0,0,0" />
+
+                <Button DockPanel.Dock="Left"
+                        Content="← Voltar à pesquisa"
+                        Command="{Binding BackCommand}"
                         Style="{StaticResource SecondaryButtonStyle}" />
             </DockPanel>
 
-            <TextBlock Text="{Binding CountText}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" />
+            <!-- Informação -->
+            <TextBlock Text="{Binding CountText}"
+                       FontSize="18"
+                       FontWeight="SemiBold"
+                       Foreground="#1C3027"
+                       Margin="0,0,0,8"/>
 
-            <TextBlock Text="Ainda não selecionou parques. Volte à pesquisa para escolher alternativas."
-                       Foreground="{StaticResource MutedBrush}" Margin="0,0,0,18" TextWrapping="Wrap">
+            <TextBlock Text="Selecione pelo menos dois parques para avançar para a comparação."
+                       Foreground="{StaticResource MutedBrush}"
+                       TextWrapping="Wrap"
+                       Margin="0,0,0,20">
+
                 <TextBlock.Style>
                     <Style TargetType="TextBlock">
-                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Setter Property="Visibility" Value="Visible"/>
+
                         <Style.Triggers>
-                            <DataTrigger Binding="{Binding HasNoParks}" Value="True">
-                                <Setter Property="Visibility" Value="Visible" />
+                            <DataTrigger Binding="{Binding CanPrepareSimulation}"
+                                         Value="True">
+                                <Setter Property="Visibility" Value="Collapsed"/>
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
                 </TextBlock.Style>
             </TextBlock>
 
+            <!-- Estado vazio -->
+            <Border Background="#F8FAF6"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="18"
+                    Margin="0,0,0,16">
+
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasNoParks}"
+                                         Value="True">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+
+                <TextBlock Text="Ainda não selecionou parques. Volte à pesquisa para escolher alternativas."
+                           Foreground="{StaticResource MutedBrush}"
+                           TextWrapping="Wrap"/>
+            </Border>
+
+            <!-- Cartões -->
             <ItemsControl ItemsSource="{Binding Parks}">
+
                 <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
+
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Style="{StaticResource CardStyle}" Width="316" Margin="0,0,14,14">
+
+                        <Border Background="#F8FAF6"
+                                BorderBrush="#DFE7DE"
+                                BorderThickness="1"
+                                CornerRadius="12"
+                                Width="316"
+                                Margin="0,0,16,16"
+                                Padding="18">
+
                             <StackPanel>
-                                <TextBlock Text="{Binding Name}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                <TextBlock Text="{Binding City}" Foreground="{StaticResource AccentBrush}" Margin="0,6,0,0" />
-                                <TextBlock Text="{Binding PriceText}" FontWeight="SemiBold" Margin="0,12,0,12" TextWrapping="Wrap" />
-                                <Expander Header="Ver critérios">
-                                    <ItemsControl ItemsSource="{Binding Criteria}" Margin="0,8,0,0">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <Grid Margin="0,0,0,8">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <TextBlock Text="{Binding Name}" Foreground="{StaticResource MutedBrush}"
-                                                               TextWrapping="Wrap" Margin="0,0,8,0" />
-                                                    <TextBlock Grid.Column="1" Text="{Binding Value}"
-                                                               Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" />
-                                                </Grid>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </Expander>
+
+                                <!-- Cabeçalho -->
+                                <Grid Margin="0,0,0,16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="4" />
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Border Grid.Column="0"
+                                            Background="#347A55"
+                                            CornerRadius="2" />
+
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="{Binding Name}"
+                                                   FontSize="18"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="#1C3027"
+                                                   TextWrapping="Wrap"
+                                                   LineHeight="24" />
+
+                                        <TextBlock Text="{Binding City}"
+                                                   FontSize="13"
+                                                   Foreground="{StaticResource AccentBrush}"
+                                                   Margin="0,5,0,0" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Preço -->
+                                <Border Background="#EAF2E3"
+                                        BorderBrush="#DFE7DE"
+                                        BorderThickness="1"
+                                        CornerRadius="9"
+                                        Padding="13"
+                                        Margin="0,0,0,18">
+
+                                    <StackPanel>
+                                        <TextBlock Text="PREÇO POR METRO QUADRADO"
+                                                   FontSize="10"
+                                                   FontWeight="Bold"
+                                                   Foreground="#68796F"
+                                                   Margin="0,0,0,6" />
+
+                                        <TextBlock Text="{Binding PriceText}"
+                                                   FontSize="16"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="#1C3027"
+                                                   TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Título dos critérios -->
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Text="Critérios"
+                                               Grid.Column="0"
+                                               FontSize="14"
+                                               FontWeight="SemiBold"
+                                               Foreground="#1C3027" />
+
+                                    <TextBlock Text="Disponibilidade"
+                                               Grid.Column="1"
+                                               FontSize="10"
+                                               Foreground="{StaticResource MutedBrush}"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+
+                                <Border Height="1"
+                                        Background="#DFE7DE"
+                                        Margin="0,0,0,12" />
+
+                                <!-- Lista -->
+                                <ItemsControl ItemsSource="{Binding Criteria}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+
+                                            <Grid Margin="0,0,0,11">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+
+                                                <TextBlock Grid.Column="0"
+                                                           Text="{Binding Name}"
+                                                           FontSize="12"
+                                                           Foreground="#68796F"
+                                                           VerticalAlignment="Center"
+                                                           TextWrapping="Wrap"
+                                                           Margin="0,0,10,0" />
+
+                                                <!-- Badge com estado -->
+                                                <Border Grid.Column="1"
+                                                        CornerRadius="5"
+                                                        Padding="8,5"
+                                                        VerticalAlignment="Center"
+                                                        MaxWidth="135">
+
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <!-- Sem informação / outros valores -->
+                                                            <Setter Property="Background" Value="#EEF1EC" />
+
+                                                            <Style.Triggers>
+                                                                <!-- Disponível -->
+                                                                <DataTrigger Binding="{Binding Value}"
+                                                                             Value="Disponível">
+                                                                    <Setter Property="Background" Value="#DCEFE3" />
+                                                                </DataTrigger>
+
+                                                                <!-- Não disponível -->
+                                                                <DataTrigger Binding="{Binding Value}"
+                                                                             Value="Não disponível">
+                                                                    <Setter Property="Background" Value="#FBEAE6" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+
+                                                    <TextBlock Text="{Binding Value}"
+                                                               FontSize="11"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="#1C3027"
+                                                               TextWrapping="Wrap"
+                                                               TextAlignment="Center" />
+                                                </Border>
+                                            </Grid>
+
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
                             </StackPanel>
                         </Border>
+
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
+
         </StackPanel>
     </ScrollViewer>
 </UserControl>
