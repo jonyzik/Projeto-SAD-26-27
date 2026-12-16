@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Cobertura de testes sem o código gerado (migrações do EF Core e ficheiros em obj/).
+  Sem este ficheiro, as migrações (cerca de 2300 linhas geradas) entram nas contas e baixam a percentagem.
+  Como usar: ver a secção «Cobertura de testes» em database/README.md.
+-->
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat Code Coverage">
+        <Configuration>
+          <ExcludeByFile>**/Migrations/**,**/obj/**</ExcludeByFile>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>
