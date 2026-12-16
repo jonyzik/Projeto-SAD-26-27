@@ -5,6 +5,7 @@ O modelo EF Core está em `src/ParkWise.Infrastructure/Persistence/ParkWiseDbCon
 ## Parques (`dev/parques`)
 
 - `TechnologyParks` guarda nome (único), distrito, cidade, morada, descrição e preço mensal por m². `ParkEvaluations` guarda uma linha por critério: os 8 serviços com pontuação de 0 a 10 (**0 = o serviço não existe**) e o critério «preço», com o preço como valor informativo.
+- O `Score` do critério «preço» é o preço em €/m^2, não uma pontuação de 0 a 10. Qualquer consulta que desaparece, compare ou normalize pontuações tem de excluir este critério (`CriterionKind.CompetitiveRentPerSquareMetre`), como o `EfScienceParkService.GetAsync` já faz.
 - O critério de localização não tem pontuação: compara-se o distrito/cidade do parque com a preferência da empresa.
 - A importação XML (RF4) valida o ficheiro com `database/parques.xsd` (embebido no assembly `ParkWise.Application`) e é tudo ou nada. Um parque com o mesmo nome é atualizado. Exemplo: `database/parques.xml`.
 - Serviços: `IScienceParkService` (criar, editar, obter), `IScienceParkImporter` (importar XML) e `IScienceParkCatalog` (pesquisa e comparação), com implementações EF Core registadas quando `PARKWISE_SQLSERVER_CONNECTION` está definida.
@@ -19,3 +20,4 @@ dotnet ef database update --project src/ParkWise.Infrastructure --startup-projec
 ```
 
 O `ParkWiseDbContextFactory` usa `PARKWISE_SQLSERVER_CONNECTION` ou, se não existir, `.\SQLEXPRESS` local. Esta fase não cria bases de dados automaticamente. Depois de alterar o modelo, verificar com `dotnet ef migrations has-pending-model-changes`.
+

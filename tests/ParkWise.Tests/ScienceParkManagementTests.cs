@@ -76,6 +76,16 @@ public sealed class ScienceParkManagementTests
     }
 
     [TestMethod]
+    public void RejectsOversizedFile()
+    {
+        var huge = Xml().Replace("<parque>", "<!--" + new string('a', ScienceParkXmlParser.MaxCharactersInDocument + 10) + "--><parque>");
+        var result = Parse(huge);
+
+        Assert.IsTrue(result.Errors.Count > 0);
+        Assert.AreEqual(0, result.Parks.Count);
+    }
+
+    [TestMethod]
     public void RejectsDuplicateNamesInsideTheFile()
     {
         var one = Xml();

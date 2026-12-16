@@ -41,8 +41,7 @@ public sealed class EfScienceParkService(IDbContextFactory<ParkWiseDbContext> co
         var park = new TechnologyPark { Id = Guid.NewGuid(), CreatedAtUtc = DateTime.UtcNow };
         Apply(park, input, await LoadCriterionIdsAsync(context, cancellationToken));
         context.TechnologyParks.Add(park);
-        await context.SaveChangesAsync(cancellationToken);
-        return ScienceParkSaveResult.Success(park.Id);
+        return await SaveAsync(context, park.Id, name, "Já existe um parque com este nome.", cancellationToken);
     }
 
     public async Task<ScienceParkSaveResult> UpdateAsync(Guid id, ScienceParkInput input, CancellationToken cancellationToken = default)
@@ -60,8 +59,7 @@ public sealed class EfScienceParkService(IDbContextFactory<ParkWiseDbContext> co
             return ScienceParkSaveResult.Failure(["Já existe outro parque com este nome."]);
 
         Apply(park, input, await LoadCriterionIdsAsync(context, cancellationToken));
-        await context.SaveChangesAsync(cancellationToken);
-        return ScienceParkSaveResult.Success(park.Id);
+        return await SaveAsync(context, park.Id, name, "Já existe outro parque com este nome.", cancellationToken);
     }
 
     public async Task<ScienceParkImportResult> ImportXmlAsync(Stream xml, CancellationToken cancellationToken = default)
@@ -90,8 +88,35 @@ public sealed class EfScienceParkService(IDbContextFactory<ParkWiseDbContext> co
         }
 
         // Uma única gravação: ou entram todos os parques do ficheiro ou nenhum.
-        await context.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            return new ScienceParkImportResult(0, 0,
+                ["Não foi possível gravar a importação: alguém alterou os parques ao mesmo tempo (nomes repetidos). Tente novamente."]);
+        }
+
         return new ScienceParkImportResult(created, updated, []);
+    }
+
+    // O AnyAsync prévio não é atómico: se dois pedidos criarem o mesmo nome em simultâneo, o índice único falha aqui.
+    private async Task<ScienceParkSaveResult> SaveAsync(
+        ParkWiseDbContext context, Guid id, string name, string duplicateMessage, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await context.SaveChangesAsync(cancellationToken);
+            return ScienceParkSaveResult.Success(id);
+        }
+        catch (DbUpdateException)
+        {
+            await using var checkContext = await contextFactory.CreateDbContextAsync(cancellationToken);
+            if (await checkContext.TechnologyParks.AnyAsync(park => park.Name == name && park.Id != id, cancellationToken))
+                return ScienceParkSaveResult.Failure([duplicateMessage]);
+            throw;
+        }
     }
 
     internal static async Task<Dictionary<CriterionKind, int>> LoadCriterionIdsAsync(
@@ -116,7 +141,7 @@ public sealed class EfScienceParkService(IDbContextFactory<ParkWiseDbContext> co
         foreach (var kind in ScienceParkInputValidator.ScoredCriteria)
             SetScore(park, criterionIds[kind], input.Scores[kind], null);
 
-        // O preço é registado para que o parque conte como «disponível para comparação» na dashboard.
+        // O nono critério fica registado para que o parque conte como «disponível para comparação» na dashboard.
         SetScore(park, criterionIds[CriterionKind.CompetitiveRentPerSquareMetre], input.MonthlyRentPerSquareMetre, PriceNote);
     }
 
