@@ -1,13 +1,9 @@
-using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
-using ParkWise.Infrastructure.Persistence;
 
 #nullable disable
 
 namespace ParkWise.Infrastructure.Migrations;
 
-[DbContext(typeof(ParkWiseDbContext))]
-[Migration("20261203202000_AddGeographicLocationCriterion")]
 public partial class AddGeographicLocationCriterion : Migration
 {
     protected override void Up(MigrationBuilder migrationBuilder)
