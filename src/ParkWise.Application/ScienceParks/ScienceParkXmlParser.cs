@@ -77,7 +77,8 @@ public static class ScienceParkXmlParser
             parks.Add(new ScienceParkInput(
                 Text(element, "nome")!, Text(element, "distrito")!, Text(element, "cidade")!,
                 Text(element, "morada"), Text(element, "descricao"),
-                Number(element.Element("precoM2")!), scores));
+                Number(element.Element("precoM2")!), scores,
+                OptionalCoordinate(element, "latitude"), OptionalCoordinate(element, "longitude")));
         }
 
         foreach (var park in parks)
@@ -94,6 +95,11 @@ public static class ScienceParkXmlParser
         var value = parent.Element(name)?.Value.Trim();
         return string.IsNullOrEmpty(value) ? null : value;
     }
+
+    private static double? OptionalCoordinate(XElement parent, string name) =>
+        parent.Element(name) is { } element
+            ? double.Parse(element.Value.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture)
+            : null;
 
     private static decimal Number(XElement element) =>
         decimal.Parse(element.Value.Trim(), NumberStyles.Number, CultureInfo.InvariantCulture);

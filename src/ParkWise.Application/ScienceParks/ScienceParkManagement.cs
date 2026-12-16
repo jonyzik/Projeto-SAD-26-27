@@ -5,6 +5,7 @@ namespace ParkWise.Application.ScienceParks;
 /// <summary>
 /// Dados para registar ou editar um parque. <see cref="Scores"/> tem os 8 critérios pontuados (0 a 10; 0 = não existe);
 /// o critério «preço» vem de <see cref="MonthlyRentPerSquareMetre"/> e a localização de <see cref="District"/> e <see cref="City"/>.
+/// <see cref="Latitude"/> e <see cref="Longitude"/> são opcionais (mapa): ou vêm as duas ou nenhuma.
 /// </summary>
 public sealed record ScienceParkInput(
     string Name,
@@ -13,7 +14,9 @@ public sealed record ScienceParkInput(
     string? Address,
     string? Description,
     decimal MonthlyRentPerSquareMetre,
-    IReadOnlyDictionary<CriterionKind, decimal> Scores);
+    IReadOnlyDictionary<CriterionKind, decimal> Scores,
+    double? Latitude = null,
+    double? Longitude = null);
 
 public sealed record ScienceParkDetails(
     Guid Id,

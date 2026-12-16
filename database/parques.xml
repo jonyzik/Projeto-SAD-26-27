@@ -8,6 +8,8 @@
         <cidade>Oeiras</cidade>
         <morada>Taguspark, Núcleo Central, 2740-122 Oeiras</morada>
         <precoM2>15.00</precoM2>
+        <latitude>38.740554</latitude>
+        <longitude>-9.304255</longitude>
         <criterios>
             <rececionista>8</rececionista>
             <wifi>9</wifi>
@@ -26,6 +28,8 @@
         <cidade>Sever do Vouga</cidade>
         <morada>Lugar da Estação, 3740-070 Paradela, Sever do Vouga</morada>
         <precoM2>8.00</precoM2>
+        <latitude>40.705331</latitude>
+        <longitude>-8.359867</longitude>
         <criterios>
             <rececionista>5</rececionista>
             <wifi>7</wifi>
@@ -44,6 +48,8 @@
         <cidade>Coimbra</cidade>
         <morada>Rua Pedro Nunes, 3030-199 Coimbra</morada>
         <precoM2>10.00</precoM2>
+        <latitude>40.191050</latitude>
+        <longitude>-8.412430</longitude>
         <criterios>
             <rececionista>8</rececionista>
             <wifi>8</wifi>
@@ -62,6 +68,8 @@
         <cidade>Funchal</cidade>
         <morada>Campus da Penteada, 9020-105 Funchal</morada>
         <precoM2>13.00</precoM2>
+        <latitude>32.659760</latitude>
+        <longitude>-16.925840</longitude>
         <criterios>
             <rececionista>7</rececionista>
             <wifi>8</wifi>
@@ -80,6 +88,8 @@
         <cidade>Santa Maria da Feira</cidade>
         <morada>Rua do Feira Park, 50 4520-632 São João de Ver Santa Maria da Feira</morada>
         <precoM2>9.00</precoM2>
+        <latitude>40.942454</latitude>
+        <longitude>-8.576048</longitude>
         <criterios>
             <rececionista>0</rececionista>
             <wifi>6</wifi>
@@ -98,6 +108,8 @@
         <cidade>Cantanhede</cidade>
         <morada>Parque Tecnológico de Cantanhede, Núcleo 4 Lote 2, 3060-197 Cantanhede</morada>
         <precoM2>12.50</precoM2>
+        <latitude>40.360830</latitude>
+        <longitude>-8.608150</longitude>
         <criterios>
             <rececionista>6</rececionista>
             <wifi>8</wifi>
@@ -116,6 +128,8 @@
         <cidade>Lisboa</cidade>
         <morada>Estr. Paço do Lumiar 44, 1600-546 Lisboa</morada>
         <precoM2>14.00</precoM2>
+        <latitude>38.764660</latitude>
+        <longitude>-9.183660</longitude>
         <criterios>
             <rececionista>8</rececionista>
             <wifi>8</wifi>
@@ -134,6 +148,8 @@
         <cidade>Cascais</cidade>
         <morada>DNA CASCAIS, R. Cruz de Popa, 2645-449 Alcabideche</morada>
         <precoM2>10.00</precoM2>
+        <latitude>38.726750</latitude>
+        <longitude>-9.412740</longitude>
         <criterios>
             <rececionista>7</rececionista>
             <wifi>8</wifi>
@@ -152,6 +168,8 @@
         <cidade>São João da Madeira</cidade>
         <morada>R. de Fundões 151, 3700-121 São João da Madeira</morada>
         <precoM2>10.50</precoM2>
+        <latitude>40.884810</latitude>
+        <longitude>-8.485860</longitude>
         <criterios>
             <rececionista>6</rececionista>
             <wifi>8</wifi>
@@ -170,6 +188,8 @@
         <cidade>Guilhadeses</cidade>
         <morada>4970-786 Guilhadeses</morada>
         <precoM2>14.50</precoM2>
+        <latitude>41.833880</latitude>
+        <longitude>-8.420140</longitude>
         <criterios>
             <rececionista>0</rececionista>
             <wifi>7</wifi>

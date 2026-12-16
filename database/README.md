@@ -8,6 +8,7 @@ O modelo EF Core está em `src/ParkWise.Infrastructure/Persistence/ParkWiseDbCon
 - O `Score` do critério «preço» é o preço em €/m^2, não uma pontuação de 0 a 10. Qualquer consulta que desaparece, compare ou normalize pontuações tem de excluir este critério (`CriterionKind.CompetitiveRentPerSquareMetre`), como o `EfScienceParkService.GetAsync` já faz.
 - O critério de localização não tem pontuação: compara-se o distrito/cidade do parque com a preferência da empresa.
 - A importação XML (RF4) valida o ficheiro com `database/parques.xsd` (embebido no assembly `ParkWise.Application`) e é tudo ou nada. Um parque com o mesmo nome é atualizado. Exemplo: `database/parques.xml`.
+- Coordenadas (mapa): cada parque pode ter `<latitude>` e `<longitude>` (graus decimais, WGS84, até 6 casas), opcionais e sempre em conjunto. Uma importação sem coordenadas não apaga as que já existem. O mapa da pesquisa só mostra os parques que as têm.
 - Serviços: `IScienceParkService` (criar, editar, obter), `IScienceParkImporter` (importar XML) e `IScienceParkCatalog` (pesquisa e comparação), com implementações EF Core registadas quando `PARKWISE_SQLSERVER_CONNECTION` está definida.
 
 ## Migrações

@@ -8,16 +8,17 @@ namespace ParkWise.Tests;
 [TestClass]
 public sealed class ScienceParkManagementTests
 {
-    private static ScienceParkInput Input(string name = "Parque Teste", string district = "Lisboa", decimal rent = 10m, decimal score = 5m) =>
+    private static ScienceParkInput Input(string name = "Parque Teste", string district = "Lisboa", decimal rent = 10m, decimal score = 5m,
+        double? latitude = null, double? longitude = null) =>
         new(name, district, "Oeiras", null, null, rent,
-            ScienceParkInputValidator.ScoredCriteria.ToDictionary(kind => kind, _ => score));
+            ScienceParkInputValidator.ScoredCriteria.ToDictionary(kind => kind, _ => score), latitude, longitude);
 
-    private static string Xml(string name = "TagusPark", string district = "Lisboa", string wifi = "9", string price = "15.00") => $"""
+    private static string Xml(string name = "TagusPark", string district = "Lisboa", string wifi = "9", string price = "15.00", string coordinates = "") => $"""
         <?xml version="1.0" encoding="UTF-8"?>
         <parques>
           <parque>
             <nome>{name}</nome><distrito>{district}</distrito><cidade>Oeiras</cidade>
-            <precoM2>{price}</precoM2>
+            <precoM2>{price}</precoM2>{coordinates}
             <criterios>
               <rececionista>8</rececionista><wifi>{wifi}</wifi><salasReunioes>9</salasReunioes>
               <estacionamento>8</estacionamento><transportesPublicos>0</transportesPublicos>
@@ -64,6 +65,64 @@ public sealed class ScienceParkManagementTests
         Assert.AreEqual(15.00m, result.Parks[0].MonthlyRentPerSquareMetre);
         Assert.AreEqual(0m, result.Parks[0].Scores[CriterionKind.PublicTransport]);
         Assert.AreEqual(9m, result.Parks[0].Scores[CriterionKind.Wifi]);
+    }
+
+    [TestMethod]
+    public void ParsesOptionalCoordinates()
+    {
+        var result = Parse(Xml(coordinates: "<latitude>38.740554</latitude><longitude>-9.304255</longitude>"));
+
+        Assert.AreEqual(0, result.Errors.Count, string.Join("; ", result.Errors));
+        Assert.AreEqual(38.740554, result.Parks[0].Latitude);
+        Assert.AreEqual(-9.304255, result.Parks[0].Longitude);
+    }
+
+    [TestMethod]
+    public void XmlWithoutCoordinatesLeavesThemNull()
+    {
+        var result = Parse(Xml());
+
+        Assert.AreEqual(0, result.Errors.Count, string.Join("; ", result.Errors));
+        Assert.IsNull(result.Parks[0].Latitude);
+        Assert.IsNull(result.Parks[0].Longitude);
+    }
+
+    [TestMethod]
+    public void RejectsXmlWithOutOfRangeOrIncompleteCoordinates()
+    {
+        Assert.IsTrue(Parse(Xml(coordinates: "<latitude>91</latitude><longitude>-9</longitude>")).Errors.Count > 0);
+        Assert.IsTrue(Parse(Xml(coordinates: "<latitude>38</latitude><longitude>-181</longitude>")).Errors.Count > 0);
+        Assert.IsTrue(Parse(Xml(coordinates: "<latitude>38.1234567</latitude><longitude>-9</longitude>")).Errors.Count > 0, "mais de 6 casas decimais");
+        Assert.IsTrue(Parse(Xml(coordinates: "<latitude>38.74</latitude>")).Errors.Count > 0, "latitude sem longitude");
+    }
+
+    [TestMethod]
+    public void ValidatorChecksCoordinates()
+    {
+        Assert.AreEqual(0, ScienceParkInputValidator.Validate(Input(latitude: 38.74, longitude: -9.30)).Count);
+        Assert.IsTrue(ScienceParkInputValidator.Validate(Input(latitude: 38.74)).Count > 0);
+        Assert.IsTrue(ScienceParkInputValidator.Validate(Input(longitude: -9.30)).Count > 0);
+        Assert.IsTrue(ScienceParkInputValidator.Validate(Input(latitude: 95, longitude: -9.30)).Count > 0);
+        Assert.IsTrue(ScienceParkInputValidator.Validate(Input(latitude: double.NaN, longitude: -9.30)).Count > 0);
+    }
+
+    [TestMethod]
+    public void RepositorySampleFileIsValidAndHasCoordinatesForEveryPark()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "database", "parques.xml")))
+            directory = directory.Parent;
+        if (directory is null)
+            Assert.Inconclusive("database/parques.xml não encontrado a partir da pasta de testes.");
+
+        using var stream = File.OpenRead(Path.Combine(directory.FullName, "database", "parques.xml"));
+        var result = ScienceParkXmlParser.Parse(stream);
+
+        Assert.AreEqual(0, result.Errors.Count, string.Join("; ", result.Errors));
+        Assert.AreEqual(10, result.Parks.Count);
+        Assert.IsTrue(result.Parks.All(park => park.Latitude.HasValue && park.Longitude.HasValue),
+            "todos os parques do ficheiro de exemplo devem ter coordenadas");
+        Assert.IsTrue(result.Parks.All(park => new ScienceParkCoordinates(park.Latitude!.Value, park.Longitude!.Value).IsValid));
     }
 
     [TestMethod]

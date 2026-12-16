@@ -38,6 +38,12 @@ public static class ScienceParkInputValidator
                  || input.MonthlyRentPerSquareMetre >= 10_000_000_000m)
             errors.Add("O preço mensal por m² admite no máximo duas casas decimais.");
 
+        if (input.Latitude.HasValue != input.Longitude.HasValue)
+            errors.Add("A latitude e a longitude têm de ser indicadas em conjunto.");
+        else if (input.Latitude.HasValue &&
+                 !new ScienceParkCoordinates(input.Latitude.Value, input.Longitude!.Value).IsValid)
+            errors.Add("As coordenadas são inválidas (latitude entre -90 e 90; longitude entre -180 e 180).");
+
         foreach (var kind in ScoredCriteria)
         {
             var name = EvaluationCriteria.Required.First(criterion => criterion.Kind == kind).Name;
