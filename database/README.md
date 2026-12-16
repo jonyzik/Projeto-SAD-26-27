@@ -22,3 +22,13 @@ dotnet ef database update --project src/ParkWise.Infrastructure --startup-projec
 
 O `ParkWiseDbContextFactory` usa `PARKWISE_SQLSERVER_CONNECTION` ou, se não existir, `.\SQLEXPRESS` local. Esta fase não cria bases de dados automaticamente. Depois de alterar o modelo, verificar com `dotnet ef migrations has-pending-model-changes`.
 
+
+## Cobertura de testes
+
+Na raiz do repositório:
+
+```
+dotnet test ParkWise.sln --settings coverlet.runsettings --collect:"XPlat Code Coverage"
+```
+
+O ficheiro `coverlet.runsettings` exclui só o código gerado (migrações do EF Core e `obj/`). Cada projeto de testes escreve o seu `coverage.cobertura.xml` na pasta `TestResults`; para o total, juntar as linhas cobertas dos dois. Os testes da camada Infrastructure usam SQLite em memória e não precisam de SQL Server.
