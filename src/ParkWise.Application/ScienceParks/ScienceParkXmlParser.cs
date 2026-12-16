@@ -13,6 +13,9 @@ public static class ScienceParkXmlParser
 {
     private const string SchemaResource = "ParkWise.Application.parques.xsd";
 
+    /// <summary>Limite de caracteres do ficheiro importado (cerca de 5 MB).</summary>
+    public const int MaxCharactersInDocument = 5_000_000;
+
     private static readonly (string Element, CriterionKind Kind)[] CriterionElements =
     [
         ("rececionista", CriterionKind.Receptionist),
@@ -30,6 +33,9 @@ public static class ScienceParkXmlParser
         ArgumentNullException.ThrowIfNull(xml);
         var errors = new List<string>();
 
+        if (xml.CanSeek && xml.Length > MaxCharactersInDocument * 4L)
+            return new ScienceParkXmlParseResult([], ["O ficheiro é demasiado grande para ser importado."]);
+
         var schemas = new XmlSchemaSet();
         using (var schemaStream = typeof(ScienceParkXmlParser).Assembly.GetManifestResourceStream(SchemaResource)
             ?? throw new InvalidOperationException("O esquema parques.xsd não está incluído no assembly."))
@@ -40,11 +46,15 @@ public static class ScienceParkXmlParser
         {
             DtdProcessing = DtdProcessing.Prohibit,
             XmlResolver = null,
+            MaxCharactersInDocument = MaxCharactersInDocument,
             ValidationType = ValidationType.Schema,
             Schemas = schemas
         };
         settings.ValidationEventHandler += (_, e) =>
+        {
+            if (e.Severity != XmlSeverityType.Error) return; // avisos não invalidam o ficheiro
             errors.Add(e.Exception is { LineNumber: > 0 } ex ? $"Linha {ex.LineNumber}: {e.Message}" : e.Message);
+        };
 
         XDocument document;
         try

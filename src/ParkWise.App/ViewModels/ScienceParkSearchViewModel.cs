@@ -1,3 +1,4 @@
+using System.IO;
 using System.Diagnostics;
 using System.Globalization;
 using System.Windows.Input;
@@ -15,6 +16,8 @@ public sealed class ScienceParkSearchViewModel : ViewModelBase
     private readonly ScienceParkSelection _selection;
     private readonly ScienceParkPageState _pageState;
     private readonly IPageNavigation _navigation;
+    private readonly IScienceParkImporter? _importer;
+    private readonly Func<string?> _pickXmlFile;
     private IReadOnlyList<SciencePark> _allParks = [];
     private IReadOnlyList<ScienceParkCardViewModel> _results = [];
     private string _nameQuery = string.Empty;
@@ -23,13 +26,19 @@ public sealed class ScienceParkSearchViewModel : ViewModelBase
     private string _maximumPrice = string.Empty;
     private string _statusMessage = "A carregar parques...";
     private string _filterMessage = string.Empty;
+    private string _importMessage = string.Empty;
 
+    // O importador só existe com SQL Server configurado; em modo de demonstração fica null.
     public ScienceParkSearchViewModel(
         IScienceParkCatalog catalog,
         ScienceParkSelection selection,
         ScienceParkPageState pageState,
-        IPageNavigation navigation)
+        IPageNavigation navigation,
+        IScienceParkImporter? importer = null,
+        Func<string?>? pickXmlFile = null)
     {
+        _importer = importer;
+        _pickXmlFile = pickXmlFile ?? Dialogs.PickXmlFile;
         _catalog = catalog;
         _selection = selection;
         _pageState = pageState;
@@ -44,7 +53,14 @@ public sealed class ScienceParkSearchViewModel : ViewModelBase
             Trace.TraceError($"Science park refresh command failed: {exception}");
             _allParks = [];
             Results = [];
-            StatusMessage = "Falha ao carregar parques. Atualize para tentar de novo.";
+            StatusMessage = $"Falha ao carregar parques. Atualize para tentar de novo.";
+        });
+        ImportXmlCommand = new AsyncRelayCommand(ImportXmlAsync, exception =>
+        {
+            Trace.TraceError($"Science park XML import failed: {exception}");
+            ImportMessage = exception is IOException or InvalidOperationException
+                ? $"Não foi possível importar: {exception.Message}"
+                : $"Falha ao importar: Falha ao importar os parques. Confirme a ligação à base de dados e tente de novo.";
         });
         ClearFiltersCommand = new RelayCommand(_ => ClearFilters());
         ShowDetailsCommand = new RelayCommand(parameter => ShowDetails(parameter as ScienceParkCardViewModel));
@@ -54,6 +70,7 @@ public sealed class ScienceParkSearchViewModel : ViewModelBase
 
     public IReadOnlyList<ServiceFilterViewModel> ServiceFilters { get; }
     public ICommand RefreshCommand { get; }
+    public ICommand ImportXmlCommand { get; }
     public ICommand ClearFiltersCommand { get; }
     public ICommand ShowDetailsCommand { get; }
     public ICommand OpenComparisonCommand { get; }
@@ -93,6 +110,17 @@ public sealed class ScienceParkSearchViewModel : ViewModelBase
         get => _filterMessage;
         private set => SetProperty(ref _filterMessage, value);
     }
+
+    public string ImportMessage
+    {
+        get => _importMessage;
+        private set
+        {
+            if (SetProperty(ref _importMessage, value)) OnPropertyChanged(nameof(HasImportMessage));
+        }
+    }
+
+    public bool HasImportMessage => !string.IsNullOrEmpty(ImportMessage);
 
     public IReadOnlyList<ScienceParkCardViewModel> Results
     {
@@ -139,6 +167,36 @@ public sealed class ScienceParkSearchViewModel : ViewModelBase
             Results = [];
             StatusMessage = "Falha ao carregar parques. Atualize para tentar de novo.";
         }
+    }
+
+    /// <summary>Importa parques de um XML validado pelo XSD; com erros nada é gravado (tudo ou nada).</summary>
+    private async Task ImportXmlAsync()
+    {
+        if (_importer is null)
+        {
+            ImportMessage = "A importação precisa de uma base de dados SQL Server: defina PARKWISE_SQLSERVER_CONNECTION e reinicie a aplicação. Em modo de demonstração os parques são fictícios.";
+            return;
+        }
+
+        var path = _pickXmlFile();
+        if (string.IsNullOrWhiteSpace(path)) return; // o utilizador cancelou
+
+        ImportMessage = "A importar parques...";
+        ScienceParkImportResult result;
+        await using (var stream = File.OpenRead(path))
+            result = await _importer.ImportXmlAsync(stream);
+
+        if (!result.Succeeded)
+        {
+            const int maxShown = 8;
+            var lines = result.Errors.Take(maxShown).Select(error => $"• {error}").ToList();
+            if (result.Errors.Count > maxShown) lines.Add($"• … e mais {result.Errors.Count - maxShown} erro(s).");
+            ImportMessage = "Importação cancelada, nenhum parque foi gravado:" + Environment.NewLine + string.Join(Environment.NewLine, lines);
+            return;
+        }
+
+        await LoadAsync();
+        ImportMessage = $"Importação concluída: {result.Created} parque(s) criado(s) e {result.Updated} atualizado(s).";
     }
 
     public sealed record ScienceParkMapPoint(
