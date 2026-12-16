@@ -19,6 +19,24 @@
     </xs:restriction>
   </xs:simpleType>
 
+  <xs:simpleType name="Latitude">
+    <xs:annotation><xs:documentation>Latitude em graus decimais (WGS84), de -90 a 90, com no máximo 6 casas decimais.</xs:documentation></xs:annotation>
+    <xs:restriction base="xs:decimal">
+      <xs:minInclusive value="-90"/>
+      <xs:maxInclusive value="90"/>
+      <xs:fractionDigits value="6"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Longitude">
+    <xs:annotation><xs:documentation>Longitude em graus decimais (WGS84), de -180 a 180, com no máximo 6 casas decimais.</xs:documentation></xs:annotation>
+    <xs:restriction base="xs:decimal">
+      <xs:minInclusive value="-180"/>
+      <xs:maxInclusive value="180"/>
+      <xs:fractionDigits value="6"/>
+    </xs:restriction>
+  </xs:simpleType>
+
   <xs:simpleType name="Texto">
     <xs:restriction base="xs:string">
       <xs:minLength value="1"/>
@@ -72,6 +90,8 @@
       <xs:element name="morada"    type="Texto" minOccurs="0"/>
       <xs:element name="descricao" type="Texto" minOccurs="0"/>
       <xs:element name="precoM2"   type="Preco"/>
+      <xs:element name="latitude"  type="Latitude"  minOccurs="0"/>
+      <xs:element name="longitude" type="Longitude" minOccurs="0"/>
       <xs:element name="criterios" type="CriteriosType"/>
     </xs:sequence>
   </xs:complexType>

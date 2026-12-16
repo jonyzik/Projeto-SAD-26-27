@@ -137,6 +137,11 @@ public sealed class EfScienceParkService(IDbContextFactory<ParkWiseDbContext> co
         park.Address = Clean(input.Address);
         park.Description = Clean(input.Description);
         park.MonthlyRentPerSquareMetre = input.MonthlyRentPerSquareMetre;
+        if (input.Latitude.HasValue && input.Longitude.HasValue)
+        {
+            park.Latitude = input.Latitude;
+            park.Longitude = input.Longitude;
+        }
 
         foreach (var kind in ScienceParkInputValidator.ScoredCriteria)
             SetScore(park, criterionIds[kind], input.Scores[kind], null);

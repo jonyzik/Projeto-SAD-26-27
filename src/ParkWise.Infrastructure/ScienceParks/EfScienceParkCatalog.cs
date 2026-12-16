@@ -21,7 +21,9 @@ public sealed class EfScienceParkCatalog(IDbContextFactory<ParkWiseDbContext> co
             ScienceParkInputValidator.ScoredCriteria.ToDictionary(
                 kind => kind,
                 kind => park.Evaluations.Any(evaluation => evaluation.EvaluationCriterion.Kind == kind && evaluation.Score > 0)),
-            Coordinates: null,
+            Coordinates: park.Latitude is { } latitude && park.Longitude is { } longitude
+                ? new ScienceParkCoordinates(latitude, longitude)
+                : null,
             District: park.District)).ToArray();
 
         return new ScienceParkCatalogData(data, IsDemonstration: false);
