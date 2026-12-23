@@ -7,8 +7,12 @@
                 <TextBlock Text="{Binding StatusMessage}" Foreground="{StaticResource AccentBrush}" TextWrapping="Wrap" />
             </Border>
 
-            <Button Content="← Voltar à pesquisa" Command="{Binding BackCommand}"
-                    Style="{StaticResource SecondaryButtonStyle}" HorizontalAlignment="Left" Margin="0,0,0,18" />
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                <Button Content="← Voltar à pesquisa" Command="{Binding BackCommand}"
+                        Style="{StaticResource SecondaryButtonStyle}" />
+                <Button Content="Editar parque" Command="{Binding EditCommand}" IsEnabled="{Binding HasPark}"
+                        Style="{StaticResource SecondaryButtonStyle}" Margin="12,0,0,0" />
+            </StackPanel>
 
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel>
