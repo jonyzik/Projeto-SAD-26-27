@@ -8,6 +8,9 @@
                 <DockPanel>
                     <Button DockPanel.Dock="Right" Content="Atualizar" Command="{Binding RefreshCommand}"
                             Style="{StaticResource ActionButtonStyle}" Margin="14,0,0,0" />
+                    <Button DockPanel.Dock="Right" Content="Novo parque" Command="{Binding NewParkCommand}"
+                            Style="{StaticResource SecondaryButtonStyle}" Margin="14,0,0,0"
+                            ToolTip="Registar um parque novo" />
                     <Button DockPanel.Dock="Right" Content="Importar XML" Command="{Binding ImportXmlCommand}"
                             Style="{StaticResource SecondaryButtonStyle}" Margin="14,0,0,0"
                             ToolTip="Importar parques a partir de um ficheiro XML (validado com parques.xsd)" />

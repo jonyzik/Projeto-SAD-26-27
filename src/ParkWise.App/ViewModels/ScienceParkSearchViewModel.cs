@@ -60,7 +60,12 @@ public sealed class ScienceParkSearchViewModel : ViewModelBase
             Trace.TraceError($"Science park XML import failed: {exception}");
             ImportMessage = exception is IOException or InvalidOperationException
                 ? $"Não foi possível importar: {exception.Message}"
-                : $"Falha ao importar: Falha ao importar os parques. Confirme a ligação à base de dados e tente de novo.";
+                : "Falha ao importar os parques. Confirme a ligação à base de dados e tente de novo.";
+        });
+        NewParkCommand = new RelayCommand(_ =>
+        {
+            _pageState.EditParkId = null;
+            _navigation.NavigateTo(PageKeys.ScienceParkForm);
         });
         ClearFiltersCommand = new RelayCommand(_ => ClearFilters());
         ShowDetailsCommand = new RelayCommand(parameter => ShowDetails(parameter as ScienceParkCardViewModel));
@@ -71,6 +76,7 @@ public sealed class ScienceParkSearchViewModel : ViewModelBase
     public IReadOnlyList<ServiceFilterViewModel> ServiceFilters { get; }
     public ICommand RefreshCommand { get; }
     public ICommand ImportXmlCommand { get; }
+    public ICommand NewParkCommand { get; }
     public ICommand ClearFiltersCommand { get; }
     public ICommand ShowDetailsCommand { get; }
     public ICommand OpenComparisonCommand { get; }

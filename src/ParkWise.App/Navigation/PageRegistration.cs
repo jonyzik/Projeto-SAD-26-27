@@ -39,6 +39,18 @@ public static class PageRegistration
             IsVisibleInSidebar: false,
             ParentMenuKey: PageKeys.ScienceParks));
 
+        services.AddSingleton<ScienceParkFormViewModel>();
+        services.AddSingleton<IPageRoute>(provider => new PageRoute(
+            PageKeys.ScienceParkForm,
+            "Registar parque",
+            "Registar ou editar parque",
+            "Introduza ou altere os dados e as pontuações de um parque.",
+            "\uE80D",
+            () => provider.GetRequiredService<ScienceParkFormViewModel>(),
+            () => _ = provider.GetRequiredService<ScienceParkFormViewModel>().LoadAsync(),
+            IsVisibleInSidebar: false,
+            ParentMenuKey: PageKeys.ScienceParks));
+
         services.AddSingleton<IPageRoute>(provider => new PageRoute(
             PageKeys.ScienceParkComparison,
             "Comparação preliminar",
