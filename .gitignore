@@ -33,3 +33,11 @@ appsettings.Development.local.json
 *.log
 publish/
 artifacts/
+
+# Relatórios Word e exportações de simulações (só na raiz do repositório)
+/*.docx
+/Simula*.csv
+/Simula*.pdf
+/RevisaoCodigo*.pdf
+# Ficheiros de bloqueio do LibreOffice
+.~lock.*#
