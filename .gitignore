@@ -38,5 +38,6 @@ artifacts/
 /*.docx
 /Simula*.csv
 /Simula*.pdf
+/RevisaoCodigo*.pdf
 # Ficheiros de bloqueio do LibreOffice
 .~lock.*#
