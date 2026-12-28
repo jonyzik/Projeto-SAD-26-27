@@ -10,6 +10,7 @@ O modelo EF Core está em `src/ParkWise.Infrastructure/Persistence/ParkWiseDbCon
 - A importação XML (RF4) valida o ficheiro com `database/parques.xsd` (embebido no assembly `ParkWise.Application`) e é tudo ou nada. Um parque com o mesmo nome é atualizado. Exemplo: `database/parques.xml`.
 - Coordenadas (mapa): cada parque pode ter `<latitude>` e `<longitude>` (graus decimais, WGS84, até 6 casas), opcionais e sempre em conjunto. Uma importação sem coordenadas não apaga as que já existem. O mapa da pesquisa só mostra os parques que as têm.
 - Serviços: `IScienceParkService` (criar, editar, obter), `IScienceParkImporter` (importar XML) e `IScienceParkCatalog` (pesquisa e comparação), com implementações EF Core registadas quando `PARKWISE_SQLSERVER_CONNECTION` está definida.
+- **Registo e edição (RF3):** em «Pesquisar parques», o botão «Novo parque» abre o formulário; em «Detalhes do parque», o botão «Editar parque» abre-o já preenchido. O formulário usa o `IScienceParkService` (as mesmas validações da importação) e, com SQL Server configurado, guarda na base de dados. Em modo de demonstração mostra que a gravação precisa de SQL Server.
 
 ## Migrações
 

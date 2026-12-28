@@ -26,10 +26,12 @@ public sealed class ScienceParkDetailsViewModel : ViewModelBase
         _navigation = navigation;
         BackCommand = new RelayCommand(_ => _navigation.NavigateTo(PageKeys.ScienceParks));
         OpenComparisonCommand = new RelayCommand(_ => _navigation.NavigateTo(PageKeys.ScienceParkComparison));
+        EditCommand = new RelayCommand(_ => Edit());
     }
 
     public ICommand BackCommand { get; }
     public ICommand OpenComparisonCommand { get; }
+    public ICommand EditCommand { get; }
 
     public SciencePark? Park
     {
@@ -69,6 +71,13 @@ public sealed class ScienceParkDetailsViewModel : ViewModelBase
     {
         get => _statusMessage;
         private set => SetProperty(ref _statusMessage, value);
+    }
+
+    private void Edit()
+    {
+        if (Park is null) return;
+        _pageState.EditParkId = Park.Id;
+        _navigation.NavigateTo(PageKeys.ScienceParkForm);
     }
 
     public async Task LoadAsync()
